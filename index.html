@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Duo Study — Live Video Room</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
@@ -17,6 +16,7 @@
     button.secondary { background: #374151; }
     button.secondary:hover { background: #4b5563; }
     button.danger { background: #ef4444; }
+    button.success { background: #10b981; }
 
     .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
@@ -36,12 +36,12 @@
 
   <div class="controls-top">
     <span>Your ID: <strong id="my-id">Connecting...</strong></span>
-    <button class="secondary" onclick="copyInviteLink()">Copy Invite Link</button>
+    <button class="secondary" id="copy-btn">Copy Invite Link</button>
     <input type="text" id="peer-id-input" placeholder="Paste partner's ID" />
-    <button onclick="callPartner()">Join Partner</button>
+    <button id="join-btn">Join Partner</button>
   </div>
 
-  <div class="status-bar" id="status-text">Requesting camera access...</div>
+  <div class="status-bar" id="status-text">Loading app...</div>
 
   <div class="video-grid">
     <div class="video-box">
@@ -55,11 +55,12 @@
   </div>
 
   <div class="bottom-bar">
-    <button id="mic-btn" class="secondary" onclick="toggleMic()">Mute Mic</button>
-    <button id="cam-btn" class="secondary" onclick="toggleCam()">Turn Off Cam</button>
+    <button id="start-cam-btn" class="success">Start Camera</button>
+    <button id="mic-btn" class="secondary">Mute Mic</button>
+    <button id="cam-btn" class="secondary">Turn Off Cam</button>
     <span class="timer" id="timer-display">25:00</span>
-    <button onclick="toggleTimer()" id="timer-btn">Start Focus</button>
-    <button class="secondary" onclick="resetTimer()">Reset</button>
+    <button id="timer-btn">Start Focus</button>
+    <button id="reset-btn" class="secondary">Reset</button>
   </div>
 
   <script>
@@ -67,38 +68,57 @@
     let peer = null;
     const statusText = document.getElementById('status-text');
 
-    async function init() {
-      // 1. Start Camera & Mic first
+    // 1. Dynamically load full PeerJS library URL safely
+    function loadPeerScript() {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://' + 'unpkg.com';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    // 2. Start Camera & Mic
+    async function startCamera() {
       try {
+        statusText.textContent = "Requesting camera & mic permission...";
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         const localVideo = document.getElementById('local-video');
         localVideo.srcObject = localStream;
         await localVideo.play();
-        statusText.textContent = "Camera active! Connecting to study network...";
+        document.getElementById('start-cam-btn').style.display = 'none';
+        statusText.textContent = "Camera active! Connecting to network...";
+        return true;
       } catch (err) {
-        statusText.textContent = "Camera Error: " + err.name + " - " + err.message;
+        statusText.textContent = "Camera Error (" + err.name + "): Click 'Start Camera' or allow permissions in browser bar.";
+        return false;
+      }
+    }
+
+    // 3. Initialize PeerJS Network
+    async function init() {
+      await startCamera();
+
+      try {
+        await loadPeerScript();
+      } catch (e) {
+        statusText.textContent = "Failed to load PeerJS library. Check your internet connection.";
         return;
       }
 
-      // 2. Verify PeerJS loaded
-      if (typeof Peer === 'undefined') {
-        statusText.textContent = "Error: PeerJS script did not load. Check your internet.";
-        return;
-      }
-
-      // 3. Connect to PeerJS
       peer = new Peer({
         config: {
           iceServers: [
-            { urls: 'stun:google.com' },
-            { urls: 'stun:google.com' }
+            { urls: 'stun:' + 'google.com' },
+            { urls: 'stun:' + 'google.com' }
           ]
         }
       });
 
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
-        statusText.textContent = "Ready! Click 'Copy Invite Link' and send it to your study partner.";
+        statusText.textContent = "Ready! Share your invite link or paste your partner's ID.";
 
         const urlParams = new URLSearchParams(window.location.search);
         const joinId = urlParams.get('join');
@@ -108,21 +128,23 @@
         }
       });
 
-      peer.on('call', (call) => {
+      peer.on('call', async (call) => {
+        if (!localStream) await startCamera();
         statusText.textContent = "Partner joined! Connecting video...";
         call.answer(localStream);
         handleCallStream(call);
       });
 
       peer.on('error', (err) => {
-        statusText.textContent = "Network error: " + err.type;
+        statusText.textContent = "Connection error: " + err.type;
       });
     }
 
-    function callPartner() {
+    async function callPartner() {
       const partnerId = document.getElementById('peer-id-input').value.trim();
       if (!partnerId) return alert("Paste your partner's ID first.");
-      if (!peer || !localStream) return alert("Wait for your camera and ID to load first.");
+      if (!localStream) await startCamera();
+      if (!peer) return alert("Still connecting to network, wait 2 seconds.");
 
       statusText.textContent = "Calling study partner...";
       const call = peer.call(partnerId, localStream);
@@ -141,32 +163,38 @@
       });
     }
 
-    function copyInviteLink() {
+    // 4. Button Event Listeners
+    document.getElementById('start-cam-btn').addEventListener('click', startCamera);
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
       const id = document.getElementById('my-id').textContent;
       if (id === 'Connecting...') return alert("Wait a second for your ID to appear.");
       const inviteUrl = window.location.origin + window.location.pathname + "?join=" + id;
       navigator.clipboard.writeText(inviteUrl);
       alert("Invite link copied! Send it to your partner.");
-    }
+    });
 
-    function toggleMic() {
-      if (!localStream) return;
+    document.getElementById('join-btn').addEventListener('click', callPartner);
+
+    document.getElementById('mic-btn').addEventListener('click', () => {
+      if (!localStream) return alert("Start camera first.");
       const track = localStream.getAudioTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('mic-btn');
       btn.textContent = track.enabled ? "Mute Mic" : "Unmute Mic";
       btn.className = track.enabled ? "secondary" : "danger";
-    }
+    });
 
-    function toggleCam() {
-      if (!localStream) return;
+    document.getElementById('cam-btn').addEventListener('click', () => {
+      if (!localStream) return alert("Start camera first.");
       const track = localStream.getVideoTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('cam-btn');
       btn.textContent = track.enabled ? "Turn Off Cam" : "Turn On Cam";
       btn.className = track.enabled ? "secondary" : "danger";
-    }
+    });
 
+    // 5. Pomodoro Timer
     let timeLeft = 25 * 60;
     let timerInterval = null;
 
@@ -176,7 +204,7 @@
       document.getElementById('timer-display').textContent = `${mins}:${secs}`;
     }
 
-    function toggleTimer() {
+    document.getElementById('timer-btn').addEventListener('click', () => {
       const btn = document.getElementById('timer-btn');
       if (timerInterval) {
         clearInterval(timerInterval);
@@ -194,15 +222,15 @@
           }
         }, 1000);
       }
-    }
+    });
 
-    function resetTimer() {
+    document.getElementById('reset-btn').addEventListener('click', () => {
       clearInterval(timerInterval);
       timerInterval = null;
       timeLeft = 25 * 60;
       updateTimerDisplay();
       document.getElementById('timer-btn').textContent = "Start Focus";
-    }
+    });
 
     init();
   </script>
