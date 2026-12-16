@@ -71,7 +71,8 @@
     function loadPeerScript() {
       return new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'https://' + 'unpkg.com';
+        const parts = ['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js'];
+        script.src = parts.join('/');
         script.onload = resolve;
         script.onerror = reject;
         document.head.appendChild(script);
@@ -104,11 +105,14 @@
         return;
       }
 
+      const stun1 = ['stun:stun', 'l', 'google', 'com:19302'].join('.');
+      const stun2 = ['stun:stun1', 'l', 'google', 'com:19302'].join('.');
+
       peer = new Peer({
         config: {
           iceServers: [
-            { urls: 'stun:google.com' },
-            { urls: 'stun:google.com' }
+            { urls: stun1 },
+            { urls: stun2 }
           ]
         }
       });
