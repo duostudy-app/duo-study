@@ -106,9 +106,7 @@
     let ignoreYtEvent = false;
     let pendingVideoId = null;
 
-    // Your YouTube Data API v3 Key
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
-
     const statusText = document.getElementById('status-text');
 
     function loadScript(parts) {
@@ -141,7 +139,8 @@
       resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">Searching YouTube...</p>';
 
       try {
-        const apiBase = ['https:/', 'googleapis.com', 'youtube', 'v3', 'search'].join('/');
+        const host = ['www', 'googleapis', 'com'].join('.');
+        const apiBase = ['https:/', host, 'youtube', 'v3', 'search'].join('/');
         const url = `${apiBase}?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(query)}&key=${YT_API_KEY}`;
         const res = await fetch(url);
         const data = await res.json();
@@ -162,7 +161,7 @@
           resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">No videos found.</p>';
         }
       } catch (e) {
-        resultsContainer.innerHTML = '<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">Network error while searching YouTube.</p>';
+        resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">Search failed: ${e.message}</p>`;
       }
     }
 
@@ -299,7 +298,8 @@
 
     // 4. Initialize App
     async function init() {
-      loadScript(['https:/', 'youtube.com', 'iframe_api']).catch(() => {});
+      const ytHost = ['www', 'youtube', 'com'].join('.');
+      loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
 
       const camOk = await enableRealMedia();
       if (!camOk) {
