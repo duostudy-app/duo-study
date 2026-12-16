@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duo Study — Live Video Room</title>
+  <title>Duo Study — Live Video & YouTube Search</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
     h1 { font-size: 1.4rem; margin-bottom: 15px; }
 
-    .controls-top { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
-    input { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 200px; }
+    .controls-top, .yt-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
+    input { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 210px; }
     button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; }
     button:hover { background: #2563eb; }
     button.secondary { background: #374151; }
@@ -20,15 +20,28 @@
 
     .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
-    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 20px; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 15px; }
     .video-box { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #2a2a2a; cursor: pointer; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     #local-video { transform: scaleX(-1); }
     .label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
     .unmute-badge { position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: none; }
 
-    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; }
+    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; width: 100%; max-width: 1000px; }
     .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
+
+    /* YouTube Search & Player */
+    .yt-section { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; }
+    .yt-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
+    #yt-player { width: 100%; height: 100%; }
+
+    .search-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; width: 100%; margin-top: 8px; }
+    .yt-card { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s; display: flex; flex-direction: column; }
+    .yt-card:hover { transform: translateY(-2px); border-color: #3b82f6; }
+    .yt-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+    .yt-card-info { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .yt-card-title { font-size: 0.85rem; font-weight: 600; color: #f3f4f6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .yt-card-channel { font-size: 0.75rem; color: #9ca3af; }
   </style>
 </head>
 <body>
@@ -65,18 +78,42 @@
     <button id="reset-btn" class="secondary">Reset</button>
   </div>
 
+  <!-- Built-in YouTube Search Engine & Synced Player -->
+  <div class="yt-section">
+    <div class="yt-bar">
+      <input type="text" id="yt-query-input" placeholder="Search YouTube or paste a video link..." style="flex: 1;" />
+      <button id="search-yt-btn">Search / Play</button>
+      <button id="sync-yt-btn" class="secondary" style="display:none;">Sync Time</button>
+    </div>
+
+    <div class="yt-wrapper" id="yt-wrapper">
+      <div id="yt-player"></div>
+    </div>
+
+    <div class="search-results" id="search-results"></div>
+  </div>
+
   <script>
     let localStream = null;
     let peer = null;
     let activeCall = null;
+    let dataConn = null;
     let partnerIdCache = null;
     let hasRealMedia = false;
+
+    let ytPlayer = null;
+    let ytReady = false;
+    let ignoreYtEvent = false;
+    let pendingVideoId = null;
+
+    // Your YouTube Data API v3 Key
+    const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
+
     const statusText = document.getElementById('status-text');
 
-    function loadPeerScript() {
+    function loadScript(parts) {
       return new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        const parts = ['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js'];
         script.src = parts.join('/');
         script.onload = resolve;
         script.onerror = reject;
@@ -84,6 +121,111 @@
       });
     }
 
+    // 1. YouTube IFrame API & Search Engine
+    window.onYouTubeIframeAPIReady = function () {
+      ytReady = true;
+      if (pendingVideoId) {
+        createOrLoadYtVideo(pendingVideoId, false);
+        pendingVideoId = null;
+      }
+    };
+
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    async function searchYouTube(query) {
+      const resultsContainer = document.getElementById('search-results');
+      resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">Searching YouTube...</p>';
+
+      try {
+        const apiBase = ['https:/', 'googleapis.com', 'youtube', 'v3', 'search'].join('/');
+        const url = `${apiBase}?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(query)}&key=${YT_API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.error) {
+          resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">YouTube API Error: ${data.error.message}</p>`;
+          return;
+        }
+
+        if (data.items && data.items.length > 0) {
+          renderSearchResults(data.items.map(item => ({
+            id: item.id.videoId,
+            title: item.snippet.title,
+            channel: item.snippet.channelTitle,
+            thumb: item.snippet.thumbnails.medium.url
+          })));
+        } else {
+          resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">No videos found.</p>';
+        }
+      } catch (e) {
+        resultsContainer.innerHTML = '<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">Network error while searching YouTube.</p>';
+      }
+    }
+
+    function renderSearchResults(videos) {
+      const resultsContainer = document.getElementById('search-results');
+      resultsContainer.innerHTML = '';
+
+      videos.forEach(video => {
+        const card = document.createElement('div');
+        card.className = 'yt-card';
+        card.innerHTML = `
+          <img src="${video.thumb}" alt="Thumbnail" loading="lazy" />
+          <div class="yt-card-info">
+            <div class="yt-card-title">${video.title}</div>
+            <div class="yt-card-channel">${video.channel}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          createOrLoadYtVideo(video.id, true);
+          document.getElementById('yt-wrapper').scrollIntoView({ behavior: 'smooth' });
+        });
+        resultsContainer.appendChild(card);
+      });
+    }
+
+    function createOrLoadYtVideo(videoId, broadcast = true) {
+      document.getElementById('yt-wrapper').style.display = 'block';
+      document.getElementById('sync-yt-btn').style.display = 'inline-block';
+
+      if (!ytReady) {
+        pendingVideoId = videoId;
+        return;
+      }
+
+      if (ytPlayer) {
+        ignoreYtEvent = true;
+        ytPlayer.loadVideoById(videoId);
+        setTimeout(() => { ignoreYtEvent = false; }, 800);
+      } else {
+        ytPlayer = new YT.Player('yt-player', {
+          videoId: videoId,
+          playerVars: { playsinline: 1, rel: 0 },
+          events: { onStateChange: onPlayerStateChange }
+        });
+      }
+
+      if (broadcast && dataConn && dataConn.open) {
+        dataConn.send({ type: 'yt-load', videoId: videoId });
+      }
+    }
+
+    function onPlayerStateChange(event) {
+      if (ignoreYtEvent || !dataConn || !dataConn.open) return;
+      const currentTime = ytPlayer.getCurrentTime();
+
+      if (event.data === YT.PlayerState.PLAYING) {
+        dataConn.send({ type: 'yt-play', time: currentTime });
+      } else if (event.data === YT.PlayerState.PAUSED) {
+        dataConn.send({ type: 'yt-pause', time: currentTime });
+      }
+    }
+
+    // 2. Camera & Dummy Stream Setup
     function createDummyStream() {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
@@ -118,7 +260,6 @@
         document.getElementById('mic-btn').style.display = 'inline-block';
         document.getElementById('cam-btn').style.display = 'inline-block';
 
-        // If already connected to partner, re-call immediately with real video stream
         if (partnerIdCache && peer) {
           statusText.textContent = "Sending your live video to partner...";
           if (activeCall) activeCall.close();
@@ -134,7 +275,32 @@
       }
     }
 
+    // 3. Data Channel Setup
+    function setupDataConnection(conn) {
+      dataConn = conn;
+      conn.on('data', (data) => {
+        if (data.type === 'yt-load') {
+          createOrLoadYtVideo(data.videoId, false);
+        } else if (data.type === 'yt-play' && ytPlayer) {
+          ignoreYtEvent = true;
+          if (Math.abs(ytPlayer.getCurrentTime() - data.time) > 1.5) {
+            ytPlayer.seekTo(data.time, true);
+          }
+          ytPlayer.playVideo();
+          setTimeout(() => { ignoreYtEvent = false; }, 800);
+        } else if (data.type === 'yt-pause' && ytPlayer) {
+          ignoreYtEvent = true;
+          ytPlayer.seekTo(data.time, true);
+          ytPlayer.pauseVideo();
+          setTimeout(() => { ignoreYtEvent = false; }, 800);
+        }
+      });
+    }
+
+    // 4. Initialize App
     async function init() {
+      loadScript(['https:/', 'youtube.com', 'iframe_api']).catch(() => {});
+
       const camOk = await enableRealMedia();
       if (!camOk) {
         localStream = createDummyStream();
@@ -144,7 +310,7 @@
       }
 
       try {
-        await loadPeerScript();
+        await loadScript(['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js']);
       } catch (e) {
         statusText.textContent = "Failed to load PeerJS library. Check your internet connection.";
         return;
@@ -159,21 +325,9 @@
           iceServers: [
             { urls: stun1 },
             { urls: stun2 },
-            {
-              urls: 'turn:' + turnHost + ':80',
-              username: 'openrelayproject',
-              credential: 'openrelayproject'
-            },
-            {
-              urls: 'turn:' + turnHost + ':443',
-              username: 'openrelayproject',
-              credential: 'openrelayproject'
-            },
-            {
-              urls: 'turn:' + turnHost + ':443?transport=tcp',
-              username: 'openrelayproject',
-              credential: 'openrelayproject'
-            }
+            { urls: 'turn:' + turnHost + ':80', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:' + turnHost + ':443', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:' + turnHost + ':443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
           ]
         }
       });
@@ -191,6 +345,10 @@
             ? "Ready (Your Cam is ON)! Share invite link with partner."
             : "Ready (Cam/Mic OFF)! Share invite link or join partner.";
         }
+      });
+
+      peer.on('connection', (conn) => {
+        setupDataConnection(conn);
       });
 
       peer.on('call', (call) => {
@@ -213,6 +371,10 @@
 
       partnerIdCache = partnerId;
       statusText.textContent = "Connecting to study partner...";
+
+      const conn = peer.connect(partnerId);
+      setupDataConnection(conn);
+
       const call = peer.call(partnerId, localStream);
       handleCallStream(call);
     }
@@ -222,11 +384,10 @@
       call.on('stream', (remoteStream) => {
         const remoteVideo = document.getElementById('remote-video');
         remoteVideo.srcObject = remoteStream;
-        // Start muted so mobile browsers never block video autoplay
         remoteVideo.muted = true;
         remoteVideo.play().then(() => {
           document.getElementById('unmute-badge').style.display = 'block';
-          statusText.textContent = "Connected! If partner has audio, tap their video box to unmute.";
+          statusText.textContent = "Connected! Tap partner's video box if you want to unmute their mic.";
         }).catch(() => {
           statusText.textContent = "Tap the Study Partner box to start their video.";
         });
@@ -237,7 +398,31 @@
       });
     }
 
-    // Tap remote video box to unmute & force play on mobile
+    // 5. Event Listeners
+    function handleSearchOrLink() {
+      const input = document.getElementById('yt-query-input').value.trim();
+      if (!input) return;
+
+      const directId = extractYouTubeId(input);
+      if (directId) {
+        createOrLoadYtVideo(directId, true);
+      } else {
+        searchYouTube(input);
+      }
+    }
+
+    document.getElementById('search-yt-btn').addEventListener('click', handleSearchOrLink);
+    document.getElementById('yt-query-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleSearchOrLink();
+    });
+
+    document.getElementById('sync-yt-btn').addEventListener('click', () => {
+      if (ytPlayer && dataConn && dataConn.open) {
+        dataConn.send({ type: 'yt-play', time: ytPlayer.getCurrentTime() });
+        statusText.textContent = "Synced YouTube timestamp with partner!";
+      }
+    });
+
     document.getElementById('remote-box').addEventListener('click', () => {
       const remoteVideo = document.getElementById('remote-video');
       remoteVideo.muted = false;
