@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Room — Live Video</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+    h1 { font-size: 1.4rem; margin-bottom: 15px; }
+    
+    .controls-top { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 20px; align-items: center; justify-content: center; }
+    input { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; }
+    button:hover { background: #2563eb; }
+    button.secondary { background: #374151; }
+    button.secondary:hover { background: #4b5563; }
+    button.danger { background: #ef4444; }
+
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 20px; }
+    .video-box { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #2a2a2a; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    #local-video { transform: scaleX(-1); } /* Mirror self-view */
+    .label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
+
+    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; }
+    .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
+  </style>
+</head>
+<body>
+
+  <h1>1-on-1 Live Study Room</h1>
+
+  <!-- Connection Bar -->
+  <div class="controls-top">
+    <span>Your ID: <strong id="my-id">Generating...</strong></span>
+    <button class="secondary" onclick="copyId()">Copy ID</button>
+    <input type="text" id="peer-id-input" placeholder="Paste partner's ID" />
+    <button onclick="callPartner()">Join Partner</button>
+  </div>
+
+  <!-- Video Feeds -->
+  <div class="video-grid">
+    <div class="video-box">
+      <video id="local-video" autoplay muted playsinline></video>
+      <div class="label">You</div>
+    </div>
+    <div class="video-box">
+      <video id="remote-video" autoplay playsinline></video>
+      <div class="label">Study Partner</div>
+    </div>
+  </div>
+
+  <!-- Media & Pomodoro Controls -->
+  <div class="bottom-bar">
+    <button id="mic-btn" class="secondary" onclick="toggleMic()">Mute Mic</button>
+    <button id="cam-btn" class="secondary" onclick="toggleCam()">Turn Off Cam</button>
+    <span class="timer" id="timer-display">25:00</span>
+    <button onclick="toggleTimer()" id="timer-btn">Start Focus</button>
+    <button class="secondary" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <script>
+    let localStream;
+    let currentCall;
+    const peer = new Peer(); // Uses PeerJS free cloud signaling server
+
+    // 1. Access Camera & Microphone
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then((stream) => {
+        localStream = stream;
+        document.getElementById('local-video').srcObject = stream;
+      })
+      .catch((err) => alert("Camera/Mic access denied: " + err));
+
+    // 2. Display Your Room ID
+    peer.on('open', (id) => {
+      document.getElementById('my-id').textContent = id;
+    });
+
+    // 3. Answer Incoming Calls Automatically
+    peer.on('call', (call) => {
+      call.answer(localStream);
+      handleCallStream(call);
+    });
+
+    // 4. Call Study Partner
+    function callPartner() {
+      const partnerId = document.getElementById('peer-id-input').value.trim();
+      if (!partnerId) return alert("Please paste your partner's ID first.");
+      const call = peer.call(partnerId, localStream);
+      handleCallStream(call);
+    }
+
+    function handleCallStream(call) {
+      currentCall = call;
+      call.on('stream', (remoteStream) => {
+        document.getElementById('remote-video').srcObject = remoteStream;
+      });
+    }
+
+    // 5. Utility Controls
+    function copyId() {
+      const id = document.getElementById('my-id').textContent;
+      navigator.clipboard.writeText(id);
+      alert("Room ID copied! Send it to your study partner.");
+    }
+
+    function toggleMic() {
+      const audioTrack = localStream.getAudioTracks()[0];
+      audioTrack.enabled = !audioTrack.enabled;
+      const btn = document.getElementById('mic-btn');
+      btn.textContent = audioTrack.enabled ? "Mute Mic" : "Unmute Mic";
+      btn.className = audioTrack.enabled ? "secondary" : "danger";
+    }
+
+    function toggleCam() {
+      const videoTrack = localStream.getVideoTracks()[0];
+      videoTrack.enabled = !videoTrack.enabled;
+      const btn = document.getElementById('cam-btn');
+      btn.textContent = videoTrack.enabled ? "Turn Off Cam" : "Turn On Cam";
+      btn.className = videoTrack.enabled ? "secondary" : "danger";
+    }
+
+    // 6. Simple 25-Minute Pomodoro Timer
+    let timeLeft = 25 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Resume Focus";
+      } else {
+        btn.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            alert("Focus session complete! Take a 5-minute break.");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timeLeft = 25 * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-btn').textContent = "Start Focus";
+    }
+  </script>
+</body>
+</html>
