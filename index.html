@@ -44,6 +44,9 @@
     .player-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
     #yt-player, #tg-video-player { width: 100%; height: 100%; object-fit: contain; }
 
+    .tg-embed-wrapper { width: 100%; max-width: 650px; min-height: 450px; background: #1e1e1e; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
+    #tg-embed-frame { width: 100%; height: 520px; border: none; background: #1e1e1e; }
+
     .search-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; width: 100%; margin-top: 8px; }
     .yt-card { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s; display: flex; flex-direction: column; }
     .yt-card:hover { transform: translateY(-2px); border-color: #ef4444; }
@@ -125,13 +128,19 @@
   <div class="media-section" id="tg-section">
     <div class="media-panel-bar">
       <input type="file" id="tg-file-input" accept="video/*" style="display:none;" />
-      <button id="pick-tg-file-btn" style="background:#24a1de;">Load Downloaded Telegram Video</button>
-      <input type="text" id="tg-url-input" placeholder="Or paste Cloudflare Worker / direct .mp4 link..." style="flex: 1;" />
+      <button id="pick-tg-file-btn" style="background:#24a1de;">Load Downloaded Video</button>
+      <input type="text" id="tg-url-input" placeholder="Paste public Telegram link (t.me/channel/123)..." style="flex: 1;" />
       <button id="load-tg-url-btn" class="secondary">Stream Link</button>
       <button id="sync-tg-btn" class="secondary" style="display:none;">Sync Time</button>
     </div>
-    <p class="tg-hint">Tip: For private Telegram lectures, both download the video in Telegram and pick the file above for instant 1080p ad-free sync.</p>
+    <p class="tg-hint">Public t.me links embed directly below (hit Play together). For automatic timestamp sync on large/private videos, both load the downloaded file.</p>
 
+    <!-- Official Telegram Post Embed Player -->
+    <div class="tg-embed-wrapper" id="tg-embed-wrapper">
+      <iframe id="tg-embed-frame" scrolling="yes" allowfullscreen></iframe>
+    </div>
+
+    <!-- Local File Sync Player -->
     <div class="player-wrapper" id="tg-wrapper">
       <video id="tg-video-player" controls playsinline></video>
     </div>
@@ -302,9 +311,11 @@
       }
     }
 
-    // --- 2. TELEGRAM VIDEO PLAYER ---
+    // --- 2. TELEGRAM EMBED & LOCAL VIDEO PLAYER ---
     const tgVideo = document.getElementById('tg-video-player');
     const tgFileInput = document.getElementById('tg-file-input');
+    const tgEmbedWrapper = document.getElementById('tg-embed-wrapper');
+    const tgEmbedFrame = document.getElementById('tg-embed-frame');
 
     document.getElementById('pick-tg-file-btn').addEventListener('click', () => tgFileInput.click());
 
@@ -318,15 +329,32 @@
 
     document.getElementById('load-tg-url-btn').addEventListener('click', () => {
       const url = document.getElementById('tg-url-input').value.trim();
-      if (!url) return alert("Paste a Cloudflare Worker or direct .mp4 stream URL first.");
+      if (!url) return alert("Paste a public Telegram post link (t.me/...) or direct .mp4 URL first.");
       loadTelegramSource(url, true);
     });
 
     function loadTelegramSource(src, broadcast = true) {
       if (!tgSection.classList.contains('open')) switchMediaTab('telegram', false);
-      document.getElementById('tg-wrapper').style.display = 'block';
-      document.getElementById('sync-tg-btn').style.display = 'inline-flex';
-      tgVideo.src = src;
+
+      // Check if it is a t.me post link -> use Telegram's official embed iframe
+      const tgMatch = src.match(/(?:t\.me|telegram\.me)\/([a-zA-Z0-9_]+\/\d+)/);
+      if (tgMatch) {
+        document.getElementById('tg-wrapper').style.display = 'none';
+        document.getElementById('sync-tg-btn').style.display = 'none';
+        tgVideo.pause();
+
+        const tgEmbedUrl = ['https:/', 't.me', tgMatch[1]].join('/') + '?embed=1&dark=1';
+        tgEmbedFrame.src = tgEmbedUrl;
+        tgEmbedWrapper.style.display = 'block';
+        statusText.textContent = "Telegram post loaded for both! Tap Play together.";
+      } else {
+        // Direct .mp4 / local blob file -> use synced HTML5 player
+        tgEmbedWrapper.style.display = 'none';
+        tgEmbedFrame.src = '';
+        document.getElementById('tg-wrapper').style.display = 'block';
+        document.getElementById('sync-tg-btn').style.display = 'inline-flex';
+        tgVideo.src = src;
+      }
 
       if (broadcast && dataConn && dataConn.open) {
         dataConn.send({ type: 'tg-url', url: src });
@@ -374,6 +402,7 @@
           ytPlayer.pauseVideo();
           setTimeout(() => { ignoreYtEvent = false; }, 800);
         } else if (data.type === 'tg-url') {
+          document.getElementById('tg-url-input').value = data.url;
           loadTelegramSource(data.url, false);
         } else if (data.type === 'tg-play') {
           ignoreTgEvent = true;
