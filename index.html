@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duo Study — Live Video & YouTube Search</title>
+  <title>Duo Study — Live Video, YouTube & Telegram Sync</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
     h1 { font-size: 1.4rem; margin-bottom: 15px; }
 
-    .controls-top, .yt-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
-    input { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 210px; }
-    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; }
+    .controls-top, .media-panel-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
+    input[type="text"] { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 210px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
     button:hover { background: #2563eb; }
     button.secondary { background: #374151; }
     button.secondary:hover { background: #4b5563; }
@@ -27,21 +27,32 @@
     .label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
     .unmute-badge { position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: none; }
 
-    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; width: 100%; max-width: 1000px; }
+    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 1000px; }
     .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
 
-    /* YouTube Search & Player */
-    .yt-section { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; }
-    .yt-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
-    #yt-player { width: 100%; height: 100%; }
+    /* Unified Media Switcher Dock */
+    .media-dock { display: flex; gap: 12px; background: #1e1e1e; padding: 10px 18px; border-radius: 50px; border: 1px solid #2e2e2e; margin-bottom: 15px; }
+    .dock-btn { background: transparent; color: #9ca3af; padding: 8px 18px; border-radius: 40px; font-size: 0.95rem; border: 1px solid transparent; }
+    .dock-btn:hover { background: #2a2a2a; color: #fff; }
+    .dock-btn.active-yt { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
+    .dock-btn.active-tg { background: rgba(36, 161, 222, 0.15); color: #24a1de; border-color: #24a1de; }
+
+    /* Shared Media Section */
+    .media-section { width: 100%; max-width: 1000px; display: none; flex-direction: column; align-items: center; }
+    .media-section.open { display: flex; }
+
+    .player-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
+    #yt-player, #tg-video-player { width: 100%; height: 100%; object-fit: contain; }
 
     .search-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; width: 100%; margin-top: 8px; }
     .yt-card { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s; display: flex; flex-direction: column; }
-    .yt-card:hover { transform: translateY(-2px); border-color: #3b82f6; }
+    .yt-card:hover { transform: translateY(-2px); border-color: #ef4444; }
     .yt-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
     .yt-card-info { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
     .yt-card-title { font-size: 0.85rem; font-weight: 600; color: #f3f4f6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .yt-card-channel { font-size: 0.75rem; color: #9ca3af; }
+
+    .tg-hint { font-size: 0.8rem; color: #9ca3af; text-align: center; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -78,19 +89,52 @@
     <button id="reset-btn" class="secondary">Reset</button>
   </div>
 
-  <!-- Built-in YouTube Search Engine & Synced Player -->
-  <div class="yt-section">
-    <div class="yt-bar">
+  <!-- Unified Media Dock (YouTube & Telegram Icons) -->
+  <div class="media-dock">
+    <button class="dock-btn" id="open-yt-tab" title="Watch & Search YouTube Together">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+      </svg>
+      <span>YouTube</span>
+    </button>
+
+    <button class="dock-btn" id="open-tg-tab" title="Watch Telegram Videos Together (No Ads)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+      <span>Telegram</span>
+    </button>
+  </div>
+
+  <!-- YOUTUBE INTERFACE -->
+  <div class="media-section" id="yt-section">
+    <div class="media-panel-bar">
       <input type="text" id="yt-query-input" placeholder="Search YouTube or paste a video link..." style="flex: 1;" />
-      <button id="search-yt-btn">Search / Play</button>
+      <button id="search-yt-btn" style="background:#ef4444;">Search / Play</button>
       <button id="sync-yt-btn" class="secondary" style="display:none;">Sync Time</button>
     </div>
 
-    <div class="yt-wrapper" id="yt-wrapper">
+    <div class="player-wrapper" id="yt-wrapper">
       <div id="yt-player"></div>
     </div>
 
     <div class="search-results" id="search-results"></div>
+  </div>
+
+  <!-- TELEGRAM INTERFACE -->
+  <div class="media-section" id="tg-section">
+    <div class="media-panel-bar">
+      <input type="file" id="tg-file-input" accept="video/*" style="display:none;" />
+      <button id="pick-tg-file-btn" style="background:#24a1de;">Load Downloaded Telegram Video</button>
+      <input type="text" id="tg-url-input" placeholder="Or paste Cloudflare Worker / direct .mp4 link..." style="flex: 1;" />
+      <button id="load-tg-url-btn" class="secondary">Stream Link</button>
+      <button id="sync-tg-btn" class="secondary" style="display:none;">Sync Time</button>
+    </div>
+    <p class="tg-hint">Tip: For private Telegram lectures, both download the video in Telegram and pick the file above for instant 1080p ad-free sync.</p>
+
+    <div class="player-wrapper" id="tg-wrapper">
+      <video id="tg-video-player" controls playsinline></video>
+    </div>
   </div>
 
   <script>
@@ -106,6 +150,8 @@
     let ignoreYtEvent = false;
     let pendingVideoId = null;
 
+    let ignoreTgEvent = false;
+
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
 
@@ -119,7 +165,38 @@
       });
     }
 
-    // 1. YouTube IFrame API & Search Engine
+    // --- DOCK TAB SWITCHER ---
+    const ytTabBtn = document.getElementById('open-yt-tab');
+    const tgTabBtn = document.getElementById('open-tg-tab');
+    const ytSection = document.getElementById('yt-section');
+    const tgSection = document.getElementById('tg-section');
+
+    function switchMediaTab(tab, broadcast = true) {
+      if (tab === 'youtube') {
+        const isAlreadyOpen = ytSection.classList.contains('open');
+        ytSection.classList.toggle('open', !isAlreadyOpen);
+        tgSection.classList.remove('open');
+        ytTabBtn.classList.toggle('active-yt', !isAlreadyOpen);
+        tgTabBtn.classList.remove('active-tg');
+        if (!isAlreadyOpen && tgVideo) tgVideo.pause();
+      } else if (tab === 'telegram') {
+        const isAlreadyOpen = tgSection.classList.contains('open');
+        tgSection.classList.toggle('open', !isAlreadyOpen);
+        ytSection.classList.remove('open');
+        tgTabBtn.classList.toggle('active-tg', !isAlreadyOpen);
+        ytTabBtn.classList.remove('active-yt');
+        if (!isAlreadyOpen && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+      }
+
+      if (broadcast && dataConn && dataConn.open) {
+        dataConn.send({ type: 'switch-tab', tab: tab });
+      }
+    }
+
+    ytTabBtn.addEventListener('click', () => switchMediaTab('youtube', true));
+    tgTabBtn.addEventListener('click', () => switchMediaTab('telegram', true));
+
+    // --- 1. YOUTUBE ENGINE ---
     window.onYouTubeIframeAPIReady = function () {
       ytReady = true;
       if (pendingVideoId) {
@@ -188,8 +265,9 @@
     }
 
     function createOrLoadYtVideo(videoId, broadcast = true) {
+      if (!ytSection.classList.contains('open')) switchMediaTab('youtube', false);
       document.getElementById('yt-wrapper').style.display = 'block';
-      document.getElementById('sync-yt-btn').style.display = 'inline-block';
+      document.getElementById('sync-yt-btn').style.display = 'inline-flex';
 
       if (!ytReady) {
         pendingVideoId = videoId;
@@ -224,7 +302,98 @@
       }
     }
 
-    // 2. Camera & Dummy Stream Setup
+    // --- 2. TELEGRAM VIDEO PLAYER ---
+    const tgVideo = document.getElementById('tg-video-player');
+    const tgFileInput = document.getElementById('tg-file-input');
+
+    document.getElementById('pick-tg-file-btn').addEventListener('click', () => tgFileInput.click());
+
+    tgFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fileURL = URL.createObjectURL(file);
+      loadTelegramSource(fileURL, false);
+      statusText.textContent = `Loaded "${file.name}". Make sure your partner loads the same file to sync!`;
+    });
+
+    document.getElementById('load-tg-url-btn').addEventListener('click', () => {
+      const url = document.getElementById('tg-url-input').value.trim();
+      if (!url) return alert("Paste a Cloudflare Worker or direct .mp4 stream URL first.");
+      loadTelegramSource(url, true);
+    });
+
+    function loadTelegramSource(src, broadcast = true) {
+      if (!tgSection.classList.contains('open')) switchMediaTab('telegram', false);
+      document.getElementById('tg-wrapper').style.display = 'block';
+      document.getElementById('sync-tg-btn').style.display = 'inline-flex';
+      tgVideo.src = src;
+
+      if (broadcast && dataConn && dataConn.open) {
+        dataConn.send({ type: 'tg-url', url: src });
+      }
+    }
+
+    tgVideo.addEventListener('play', () => {
+      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
+      dataConn.send({ type: 'tg-play', time: tgVideo.currentTime });
+    });
+
+    tgVideo.addEventListener('pause', () => {
+      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
+      dataConn.send({ type: 'tg-pause', time: tgVideo.currentTime });
+    });
+
+    tgVideo.addEventListener('seeked', () => {
+      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
+      dataConn.send({ type: 'tg-seek', time: tgVideo.currentTime });
+    });
+
+    document.getElementById('sync-tg-btn').addEventListener('click', () => {
+      if (dataConn && dataConn.open) {
+        dataConn.send({ type: 'tg-play', time: tgVideo.currentTime });
+        statusText.textContent = "Synced Telegram video timestamp with partner!";
+      }
+    });
+
+    // --- 3. DATA CHANNEL SYNC ---
+    function setupDataConnection(conn) {
+      dataConn = conn;
+      conn.on('data', (data) => {
+        if (data.type === 'switch-tab') {
+          switchMediaTab(data.tab, false);
+        } else if (data.type === 'yt-load') {
+          createOrLoadYtVideo(data.videoId, false);
+        } else if (data.type === 'yt-play' && ytPlayer) {
+          ignoreYtEvent = true;
+          if (Math.abs(ytPlayer.getCurrentTime() - data.time) > 1.5) ytPlayer.seekTo(data.time, true);
+          ytPlayer.playVideo();
+          setTimeout(() => { ignoreYtEvent = false; }, 800);
+        } else if (data.type === 'yt-pause' && ytPlayer) {
+          ignoreYtEvent = true;
+          ytPlayer.seekTo(data.time, true);
+          ytPlayer.pauseVideo();
+          setTimeout(() => { ignoreYtEvent = false; }, 800);
+        } else if (data.type === 'tg-url') {
+          loadTelegramSource(data.url, false);
+        } else if (data.type === 'tg-play') {
+          ignoreTgEvent = true;
+          if (Math.abs(tgVideo.currentTime - data.time) > 1.5) tgVideo.currentTime = data.time;
+          tgVideo.play().catch(() => {});
+          setTimeout(() => { ignoreTgEvent = false; }, 600);
+        } else if (data.type === 'tg-pause') {
+          ignoreTgEvent = true;
+          tgVideo.currentTime = data.time;
+          tgVideo.pause();
+          setTimeout(() => { ignoreTgEvent = false; }, 600);
+        } else if (data.type === 'tg-seek') {
+          ignoreTgEvent = true;
+          tgVideo.currentTime = data.time;
+          setTimeout(() => { ignoreTgEvent = false; }, 600);
+        }
+      });
+    }
+
+    // --- 4. CAMERA & PEERJS ---
     function createDummyStream() {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
@@ -256,8 +425,8 @@
         await localVideo.play();
 
         document.getElementById('start-cam-btn').style.display = 'none';
-        document.getElementById('mic-btn').style.display = 'inline-block';
-        document.getElementById('cam-btn').style.display = 'inline-block';
+        document.getElementById('mic-btn').style.display = 'inline-flex';
+        document.getElementById('cam-btn').style.display = 'inline-flex';
 
         if (partnerIdCache && peer) {
           statusText.textContent = "Sending your live video to partner...";
@@ -274,29 +443,6 @@
       }
     }
 
-    // 3. Data Channel Setup
-    function setupDataConnection(conn) {
-      dataConn = conn;
-      conn.on('data', (data) => {
-        if (data.type === 'yt-load') {
-          createOrLoadYtVideo(data.videoId, false);
-        } else if (data.type === 'yt-play' && ytPlayer) {
-          ignoreYtEvent = true;
-          if (Math.abs(ytPlayer.getCurrentTime() - data.time) > 1.5) {
-            ytPlayer.seekTo(data.time, true);
-          }
-          ytPlayer.playVideo();
-          setTimeout(() => { ignoreYtEvent = false; }, 800);
-        } else if (data.type === 'yt-pause' && ytPlayer) {
-          ignoreYtEvent = true;
-          ytPlayer.seekTo(data.time, true);
-          ytPlayer.pauseVideo();
-          setTimeout(() => { ignoreYtEvent = false; }, 800);
-        }
-      });
-    }
-
-    // 4. Initialize App
     async function init() {
       const ytHost = ['www', 'youtube', 'com'].join('.');
       loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
@@ -347,9 +493,7 @@
         }
       });
 
-      peer.on('connection', (conn) => {
-        setupDataConnection(conn);
-      });
+      peer.on('connection', (conn) => setupDataConnection(conn));
 
       peer.on('call', (call) => {
         partnerIdCache = call.peer;
@@ -398,7 +542,7 @@
       });
     }
 
-    // 5. Event Listeners
+    // --- 5. BUTTON & TIMER LISTENERS ---
     function handleSearchOrLink() {
       const input = document.getElementById('yt-query-input').value.trim();
       if (!input) return;
