@@ -21,10 +21,11 @@
     .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
     .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 20px; }
-    .video-box { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #2a2a2a; }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-box { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #2a2a2a; cursor: pointer; }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     #local-video { transform: scaleX(-1); }
     .label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
+    .unmute-badge { position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: none; }
 
     .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; }
     .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
@@ -48,9 +49,10 @@
       <video id="local-video" autoplay muted playsinline></video>
       <div class="label">You</div>
     </div>
-    <div class="video-box">
-      <video id="remote-video" autoplay playsinline></video>
+    <div class="video-box" id="remote-box">
+      <video id="remote-video" autoplay muted playsinline></video>
       <div class="label">Study Partner</div>
+      <div class="unmute-badge" id="unmute-badge">Tap to Unmute Partner</div>
     </div>
   </div>
 
@@ -67,6 +69,7 @@
     let localStream = null;
     let peer = null;
     let activeCall = null;
+    let partnerIdCache = null;
     let hasRealMedia = false;
     const statusText = document.getElementById('status-text');
 
@@ -81,15 +84,14 @@
       });
     }
 
-    // Creates a silent black stream so WebRTC connects even without camera/mic
     function createDummyStream() {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
       canvas.height = 360;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = '#111111';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const videoTrack = canvas.captureStream(5).getVideoTracks()[0];
+      const videoTrack = canvas.captureStream(10).getVideoTracks()[0];
 
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const dest = audioCtx.createMediaStreamDestination();
@@ -98,24 +100,13 @@
       return new MediaStream([videoTrack, audioTrack]);
     }
 
-    // Turns on real camera/mic and upgrades any ongoing call live
     async function enableRealMedia() {
       try {
         statusText.textContent = "Requesting camera & mic permission...";
-        const realStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        
-        // Swap tracks in active call if already connected
-        if (activeCall && activeCall.peerConnection) {
-          const senders = activeCall.peerConnection.getSenders();
-          const newVideoTrack = realStream.getVideoTracks()[0];
-          const newAudioTrack = realStream.getAudioTracks()[0];
-
-          const videoSender = senders.find(s => s.track && s.track.kind === 'video');
-          const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
-
-          if (videoSender && newVideoTrack) await videoSender.replaceTrack(newVideoTrack);
-          if (audioSender && newAudioTrack) await audioSender.replaceTrack(newAudioTrack);
-        }
+        const realStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: true
+        });
 
         localStream = realStream;
         hasRealMedia = true;
@@ -126,20 +117,30 @@
         document.getElementById('start-cam-btn').style.display = 'none';
         document.getElementById('mic-btn').style.display = 'inline-block';
         document.getElementById('cam-btn').style.display = 'inline-block';
-        statusText.textContent = activeCall ? "Connected live (Camera & Mic ON)!" : "Camera & Mic ready!";
+
+        // If already connected to partner, re-call immediately with real video stream
+        if (partnerIdCache && peer) {
+          statusText.textContent = "Sending your live video to partner...";
+          if (activeCall) activeCall.close();
+          const newCall = peer.call(partnerIdCache, localStream);
+          handleCallStream(newCall);
+        } else {
+          statusText.textContent = "Camera & Mic ON! Ready to connect.";
+        }
         return true;
       } catch (err) {
-        statusText.textContent = "Joined without camera/mic. Tap 'Turn On Cam & Mic' anytime to enable.";
+        statusText.textContent = "Joined without camera/mic. Tap 'Turn On Cam & Mic' anytime.";
         return false;
       }
     }
 
     async function init() {
-      // Try real camera first; fallback silently to dummy stream if blocked or skipped
       const camOk = await enableRealMedia();
       if (!camOk) {
         localStream = createDummyStream();
-        document.getElementById('local-video').srcObject = localStream;
+        const localVideo = document.getElementById('local-video');
+        localVideo.srcObject = localStream;
+        localVideo.play().catch(() => {});
       }
 
       try {
@@ -150,12 +151,14 @@
       }
 
       const stun1 = ['stun:stun', 'l', 'google', 'com:19302'].join('.');
+      const stun2 = ['stun:stun1', 'l', 'google', 'com:19302'].join('.');
       const turnHost = ['openrelay', 'metered', 'ca'].join('.');
 
       peer = new Peer({
         config: {
           iceServers: [
             { urls: stun1 },
+            { urls: stun2 },
             {
               urls: 'turn:' + turnHost + ':80',
               username: 'openrelayproject',
@@ -163,6 +166,11 @@
             },
             {
               urls: 'turn:' + turnHost + ':443',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            },
+            {
+              urls: 'turn:' + turnHost + ':443?transport=tcp',
               username: 'openrelayproject',
               credential: 'openrelayproject'
             }
@@ -180,13 +188,15 @@
           callPartner();
         } else {
           statusText.textContent = hasRealMedia
-            ? "Ready! Share your invite link or paste your partner's ID."
-            : "Ready (Cam/Mic OFF)! Share invite link or join partner anytime.";
+            ? "Ready (Your Cam is ON)! Share invite link with partner."
+            : "Ready (Cam/Mic OFF)! Share invite link or join partner.";
         }
       });
 
       peer.on('call', (call) => {
-        statusText.textContent = "Partner joined! Connecting...";
+        partnerIdCache = call.peer;
+        document.getElementById('peer-id-input').value = call.peer;
+        statusText.textContent = "Partner connected! Loading video...";
         call.answer(localStream);
         handleCallStream(call);
       });
@@ -201,6 +211,7 @@
       if (!partnerId) return alert("Paste your partner's ID first.");
       if (!peer) return alert("Still connecting to network, wait 2 seconds.");
 
+      partnerIdCache = partnerId;
       statusText.textContent = "Connecting to study partner...";
       const call = peer.call(partnerId, localStream);
       handleCallStream(call);
@@ -211,16 +222,29 @@
       call.on('stream', (remoteStream) => {
         const remoteVideo = document.getElementById('remote-video');
         remoteVideo.srcObject = remoteStream;
-        remoteVideo.play();
-        statusText.textContent = hasRealMedia
-          ? "Connected live with your study partner!"
-          : "Connected! (Your Cam/Mic is OFF — tap green button anytime to turn on)";
+        // Start muted so mobile browsers never block video autoplay
+        remoteVideo.muted = true;
+        remoteVideo.play().then(() => {
+          document.getElementById('unmute-badge').style.display = 'block';
+          statusText.textContent = "Connected! If partner has audio, tap their video box to unmute.";
+        }).catch(() => {
+          statusText.textContent = "Tap the Study Partner box to start their video.";
+        });
       });
+
       call.on('close', () => {
-        activeCall = null;
-        statusText.textContent = "Partner disconnected.";
+        statusText.textContent = "Partner disconnected or updating video...";
       });
     }
+
+    // Tap remote video box to unmute & force play on mobile
+    document.getElementById('remote-box').addEventListener('click', () => {
+      const remoteVideo = document.getElementById('remote-video');
+      remoteVideo.muted = false;
+      remoteVideo.play();
+      document.getElementById('unmute-badge').style.display = 'none';
+      statusText.textContent = "Live audio & video active!";
+    });
 
     document.getElementById('start-cam-btn').addEventListener('click', enableRealMedia);
 
