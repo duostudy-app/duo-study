@@ -20,7 +20,7 @@
 
     .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
-    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 20px; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; margin-bottom: 20px; }
     .video-box { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #2a2a2a; }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
     #local-video { transform: scaleX(-1); }
@@ -55,9 +55,9 @@
   </div>
 
   <div class="bottom-bar">
-    <button id="start-cam-btn" class="success">Start Camera</button>
-    <button id="mic-btn" class="secondary">Mute Mic</button>
-    <button id="cam-btn" class="secondary">Turn Off Cam</button>
+    <button id="start-cam-btn" class="success">Turn On Cam & Mic</button>
+    <button id="mic-btn" class="secondary" style="display:none;">Mute Mic</button>
+    <button id="cam-btn" class="secondary" style="display:none;">Turn Off Cam</button>
     <span class="timer" id="timer-display">25:00</span>
     <button id="timer-btn">Start Focus</button>
     <button id="reset-btn" class="secondary">Reset</button>
@@ -66,6 +66,8 @@
   <script>
     let localStream = null;
     let peer = null;
+    let activeCall = null;
+    let hasRealMedia = false;
     const statusText = document.getElementById('status-text');
 
     function loadPeerScript() {
@@ -79,24 +81,66 @@
       });
     }
 
-    async function startCamera() {
+    // Creates a silent black stream so WebRTC connects even without camera/mic
+    function createDummyStream() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const videoTrack = canvas.captureStream(5).getVideoTracks()[0];
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      const audioTrack = dest.stream.getAudioTracks()[0];
+
+      return new MediaStream([videoTrack, audioTrack]);
+    }
+
+    // Turns on real camera/mic and upgrades any ongoing call live
+    async function enableRealMedia() {
       try {
         statusText.textContent = "Requesting camera & mic permission...";
-        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const realStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        
+        // Swap tracks in active call if already connected
+        if (activeCall && activeCall.peerConnection) {
+          const senders = activeCall.peerConnection.getSenders();
+          const newVideoTrack = realStream.getVideoTracks()[0];
+          const newAudioTrack = realStream.getAudioTracks()[0];
+
+          const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+          const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
+
+          if (videoSender && newVideoTrack) await videoSender.replaceTrack(newVideoTrack);
+          if (audioSender && newAudioTrack) await audioSender.replaceTrack(newAudioTrack);
+        }
+
+        localStream = realStream;
+        hasRealMedia = true;
         const localVideo = document.getElementById('local-video');
         localVideo.srcObject = localStream;
         await localVideo.play();
+
         document.getElementById('start-cam-btn').style.display = 'none';
-        statusText.textContent = "Camera active! Connecting to network...";
+        document.getElementById('mic-btn').style.display = 'inline-block';
+        document.getElementById('cam-btn').style.display = 'inline-block';
+        statusText.textContent = activeCall ? "Connected live (Camera & Mic ON)!" : "Camera & Mic ready!";
         return true;
       } catch (err) {
-        statusText.textContent = "Camera Error (" + err.name + "): Click 'Start Camera' or allow permissions in browser bar.";
+        statusText.textContent = "Joined without camera/mic. Tap 'Turn On Cam & Mic' anytime to enable.";
         return false;
       }
     }
 
     async function init() {
-      await startCamera();
+      // Try real camera first; fallback silently to dummy stream if blocked or skipped
+      const camOk = await enableRealMedia();
+      if (!camOk) {
+        localStream = createDummyStream();
+        document.getElementById('local-video').srcObject = localStream;
+      }
 
       try {
         await loadPeerScript();
@@ -106,32 +150,43 @@
       }
 
       const stun1 = ['stun:stun', 'l', 'google', 'com:19302'].join('.');
-      const stun2 = ['stun:stun1', 'l', 'google', 'com:19302'].join('.');
+      const turnHost = ['openrelay', 'metered', 'ca'].join('.');
 
       peer = new Peer({
         config: {
           iceServers: [
             { urls: stun1 },
-            { urls: stun2 }
+            {
+              urls: 'turn:' + turnHost + ':80',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            },
+            {
+              urls: 'turn:' + turnHost + ':443',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            }
           ]
         }
       });
 
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
-        statusText.textContent = "Ready! Share your invite link or paste your partner's ID.";
 
         const urlParams = new URLSearchParams(window.location.search);
         const joinId = urlParams.get('join');
         if (joinId) {
           document.getElementById('peer-id-input').value = joinId;
           callPartner();
+        } else {
+          statusText.textContent = hasRealMedia
+            ? "Ready! Share your invite link or paste your partner's ID."
+            : "Ready (Cam/Mic OFF)! Share invite link or join partner anytime.";
         }
       });
 
-      peer.on('call', async (call) => {
-        if (!localStream) await startCamera();
-        statusText.textContent = "Partner joined! Connecting video...";
+      peer.on('call', (call) => {
+        statusText.textContent = "Partner joined! Connecting...";
         call.answer(localStream);
         handleCallStream(call);
       });
@@ -141,30 +196,33 @@
       });
     }
 
-    async function callPartner() {
+    function callPartner() {
       const partnerId = document.getElementById('peer-id-input').value.trim();
       if (!partnerId) return alert("Paste your partner's ID first.");
-      if (!localStream) await startCamera();
       if (!peer) return alert("Still connecting to network, wait 2 seconds.");
 
-      statusText.textContent = "Calling study partner...";
+      statusText.textContent = "Connecting to study partner...";
       const call = peer.call(partnerId, localStream);
       handleCallStream(call);
     }
 
     function handleCallStream(call) {
+      activeCall = call;
       call.on('stream', (remoteStream) => {
         const remoteVideo = document.getElementById('remote-video');
         remoteVideo.srcObject = remoteStream;
         remoteVideo.play();
-        statusText.textContent = "Connected live with your study partner!";
+        statusText.textContent = hasRealMedia
+          ? "Connected live with your study partner!"
+          : "Connected! (Your Cam/Mic is OFF — tap green button anytime to turn on)";
       });
       call.on('close', () => {
+        activeCall = null;
         statusText.textContent = "Partner disconnected.";
       });
     }
 
-    document.getElementById('start-cam-btn').addEventListener('click', startCamera);
+    document.getElementById('start-cam-btn').addEventListener('click', enableRealMedia);
 
     document.getElementById('copy-btn').addEventListener('click', () => {
       const id = document.getElementById('my-id').textContent;
@@ -177,7 +235,7 @@
     document.getElementById('join-btn').addEventListener('click', callPartner);
 
     document.getElementById('mic-btn').addEventListener('click', () => {
-      if (!localStream) return alert("Start camera first.");
+      if (!hasRealMedia) return;
       const track = localStream.getAudioTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('mic-btn');
@@ -186,7 +244,7 @@
     });
 
     document.getElementById('cam-btn').addEventListener('click', () => {
-      if (!localStream) return alert("Start camera first.");
+      if (!hasRealMedia) return;
       const track = localStream.getVideoTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('cam-btn');
