@@ -6,7 +6,7 @@
   <title>Duo Study — Live Video, YouTube & Telegram Sync</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+    body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 140vh; padding: 20px 20px 180px; }
     h1 { font-size: 1.4rem; margin-bottom: 15px; }
 
     .controls-top, .media-panel-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
@@ -20,25 +20,35 @@
 
     .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
-    /* Small circular camera bubbles */
+    /* Small circular camera bubbles: fixed bottom-right, tucked out of sight by default */
     .video-grid {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      width: 100%;
-      max-width: 1000px;
-      margin-bottom: 15px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      transform: translateY(180%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .video-grid.revealed {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
     }
     .video-box {
       position: relative;
       background: #000;
       border-radius: 50%;
       overflow: hidden;
-      width: 130px;
-      height: 130px;
+      width: 116px;
+      height: 116px;
       border: 2px solid #2a2a2a;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -49,10 +59,10 @@
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       padding: 2px 8px;
       border-radius: 10px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       white-space: nowrap;
     }
     .unmute-badge {
@@ -64,12 +74,28 @@
       color: white;
       padding: 4px 8px;
       border-radius: 12px;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: bold;
       text-align: center;
       display: none;
       white-space: nowrap;
     }
+
+    /* Subtle bottom-right trigger so cams stay hidden on load */
+    .cam-dock-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 16px;
+      z-index: 1000;
+      background: #1e1e1e;
+      color: #d1d5db;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .cam-dock-toggle:hover { background: #2a2a2a; color: #fff; }
 
     .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 1000px; }
     .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
@@ -115,7 +141,7 @@
 
   <div class="status-bar" id="status-text">Loading app...</div>
 
-  <div class="video-grid">
+  <div class="video-grid" id="video-grid">
     <div class="video-box">
       <video id="local-video" autoplay muted playsinline></video>
       <div class="label">You</div>
@@ -126,6 +152,8 @@
       <div class="unmute-badge" id="unmute-badge">Tap to Unmute Partner</div>
     </div>
   </div>
+
+  <button class="cam-dock-toggle" id="cam-dock-toggle" type="button">Show Cams</button>
 
   <div class="bottom-bar">
     <button id="start-cam-btn" class="success">Turn On Cam & Mic</button>
@@ -204,9 +232,28 @@
     let pendingVideoId = null;
 
     let ignoreTgEvent = false;
+    let manualCamToggle = false;
 
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
+    const videoGrid = document.getElementById('video-grid');
+    const camDockToggle = document.getElementById('cam-dock-toggle');
+
+    function syncCamVisibility() {
+      const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 160);
+      const shouldShow = manualCamToggle || nearBottom;
+      videoGrid.classList.toggle('revealed', shouldShow);
+      camDockToggle.textContent = shouldShow ? 'Hide Cams' : 'Show Cams';
+      camDockToggle.style.bottom = shouldShow ? '276px' : '16px';
+    }
+
+    camDockToggle.addEventListener('click', () => {
+      manualCamToggle = !videoGrid.classList.contains('revealed');
+      syncCamVisibility();
+    });
+
+    window.addEventListener('scroll', syncCamVisibility, { passive: true });
+    window.addEventListener('resize', syncCamVisibility);
 
     function loadScript(parts) {
       return new Promise((resolve, reject) => {
@@ -244,6 +291,7 @@
       if (broadcast && dataConn && dataConn.open) {
         dataConn.send({ type: 'switch-tab', tab: tab });
       }
+      syncCamVisibility();
     }
 
     ytTabBtn.addEventListener('click', () => switchMediaTab('youtube', true));
@@ -515,6 +563,7 @@
     }
 
     async function init() {
+      syncCamVisibility();
       const ytHost = ['www', 'youtube', 'com'].join('.');
       loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
 
