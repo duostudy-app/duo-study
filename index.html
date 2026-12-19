@@ -146,10 +146,52 @@
     .dock-btn.active-yt { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
     .dock-btn.active-tg { background: rgba(36, 161, 222, 0.15); color: #24a1de; border-color: #24a1de; }
     .dock-btn.active-chat { background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: #10b981; }
+    .dock-btn.active-sheet { background: rgba(234, 179, 8, 0.15); color: #facc15; border-color: #facc15; }
 
     /* Shared Media Section */
     .media-section { width: 100%; max-width: 1000px; display: none; flex-direction: column; align-items: center; }
     .media-section.open { display: flex; }
+
+    /* Daily Task Excel Sheet */
+    .sheet-card {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sheet-table-wrap { overflow-x: auto; border: 1px solid #333; border-radius: 8px; }
+    table.task-sheet { width: 100%; border-collapse: collapse; min-width: 720px; background: #161616; }
+    table.task-sheet th, table.task-sheet td { border: 1px solid #2d2d2d; padding: 6px 8px; font-size: 0.84rem; }
+    table.task-sheet th { background: #232323; color: #e5e7eb; text-align: left; font-weight: 600; }
+    table.task-sheet input, table.task-sheet select {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f5f5f5;
+      font-size: 0.84rem;
+    }
+    table.task-sheet input:focus, table.task-sheet select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: #242424;
+    }
+    table.task-sheet select option { background: #1e1e1e; color: #f5f5f5; }
+    .row-del-btn { padding: 4px 8px; font-size: 0.75rem; background: #7f1d1d; }
+    .row-del-btn:hover { background: #dc2626; }
 
     .player-wrapper { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a; display: none; margin-bottom: 15px; }
     #yt-player, #tg-video-player { width: 100%; height: 100%; object-fit: contain; }
@@ -209,7 +251,7 @@
     <button id="download-csv-btn" class="secondary" type="button">Export CSV</button>
   </div>
 
-  <!-- Unified Media & Chat Dock -->
+  <!-- Unified Media, Sheet & Chat Dock -->
   <div class="media-dock">
     <button class="dock-btn" id="open-yt-tab" title="Watch & Search YouTube Together">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -223,6 +265,10 @@
         <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
       </svg>
       <span>Telegram</span>
+    </button>
+
+    <button class="dock-btn" id="open-sheet-tab" title="Daily Task Excel Sheet">
+      <span>Task Sheet</span>
     </button>
 
     <button class="dock-btn" id="open-chat-tab" title="Live PeerJS Study Chat">
@@ -242,6 +288,44 @@
       <button type="submit">Send</button>
     </form>
   </aside>
+
+  <!-- DAILY TASK EXCEL SHEET SECTION -->
+  <div class="media-section" id="sheet-section">
+    <div class="sheet-card">
+      <div class="sheet-toolbar">
+        <div>
+          <strong style="font-size:0.98rem;">Daily Task Sheet</strong>
+          <span id="sheet-summary" style="margin-left:10px; font-size:0.82rem; color:#9ca3af;">0 done · 0 min</span>
+        </div>
+        <div class="sheet-actions">
+          <button id="add-task-row-btn" class="success" type="button">+ Add Task</button>
+          <button id="add-timer-task-btn" class="secondary" type="button">Log Timer Task</button>
+          <button id="copy-sheet-tsv-btn" class="secondary" type="button">Copy for Excel</button>
+          <button id="export-xlsx-btn" type="button">Export .xlsx</button>
+          <button id="import-sheet-btn" class="secondary" type="button">Import Sheet</button>
+          <button id="sync-sheet-btn" class="secondary" type="button">Sync Sheet</button>
+          <input type="file" id="sheet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="sheet-table-wrap">
+        <table class="task-sheet">
+          <thead>
+            <tr>
+              <th style="width:115px;">Date</th>
+              <th style="width:140px;">Room ID</th>
+              <th>Task</th>
+              <th style="width:120px;">Status</th>
+              <th style="width:85px;">Min</th>
+              <th>Notes</th>
+              <th style="width:56px;">Del</th>
+            </tr>
+          </thead>
+          <tbody id="task-sheet-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <!-- YOUTUBE INTERFACE -->
   <div class="media-section" id="yt-section">
@@ -284,10 +368,12 @@
     const CAM_PASSCODE = "2728";
     const ROOM_STORAGE_KEY = "duo_study_fixed_room_id";
     const LOG_STORAGE_KEY = "duo_study_daily_logs";
+    const SHEET_STORAGE_PREFIX = "duo_study_task_sheet_";
 
     let localStream = null;
     let peer = null;
     let peerJsLoaded = false;
+    let xlsxLoaded = false;
     let activeCall = null;
     let dataConn = null;
     let partnerIdCache = null;
@@ -303,6 +389,7 @@
     let showCamDock = false;
     let unreadChatCount = 0;
     let lastChatNote = "";
+    let taskRows = [];
 
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
@@ -331,6 +418,14 @@
 
     function sanitizeRoomId(raw) {
       return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+    }
+
+    function getActiveRoomKey() {
+      const current = document.getElementById('my-id').textContent.trim();
+      const inputVal = sanitizeRoomId(roomIdInput.value);
+      if (inputVal) return inputVal;
+      if (current && current !== 'Connecting...' && !current.startsWith('Claiming ')) return current;
+      return 'default-room';
     }
 
     function syncCamVisibility() {
@@ -405,6 +500,243 @@
         document.head.appendChild(script);
       });
     }
+
+    // --- DAILY TASK EXCEL SHEET ---
+    function defaultTaskRows(roomKey) {
+      const today = new Date().toISOString().slice(0, 10);
+      return [
+        { date: today, roomId: roomKey, task: 'Pomodoro Block 1', status: 'Pending', minutes: 25, notes: '' }
+      ];
+    }
+
+    function loadTaskSheetForRoom(roomKey) {
+      const key = SHEET_STORAGE_PREFIX + sanitizeRoomId(roomKey || 'default-room');
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        taskRows = Array.isArray(parsed) && parsed.length ? parsed : defaultTaskRows(roomKey);
+      } catch {
+        taskRows = defaultTaskRows(roomKey);
+      }
+      renderTaskSheet();
+    }
+
+    function saveTaskSheet() {
+      const roomKey = getActiveRoomKey();
+      const key = SHEET_STORAGE_PREFIX + sanitizeRoomId(roomKey);
+      localStorage.setItem(key, JSON.stringify(taskRows));
+      updateSheetSummary();
+    }
+
+    function updateSheetSummary() {
+      const doneCount = taskRows.filter(r => r.status === 'Done').length;
+      const totalMin = taskRows.reduce((sum, r) => sum + (Number(r.minutes) || 0), 0);
+      document.getElementById('sheet-summary').textContent = `${doneCount}/${taskRows.length} done · ${totalMin} min`;
+    }
+
+    function renderTaskSheet() {
+      const tbody = document.getElementById('task-sheet-body');
+      tbody.innerHTML = '';
+
+      taskRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+
+        const makeInput = (field, type = 'text') => {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = type;
+          inp.value = row[field] ?? '';
+          if (type === 'number') inp.min = '0';
+          inp.addEventListener('input', () => {
+            taskRows[idx][field] = type === 'number' ? Number(inp.value) || 0 : inp.value;
+            saveTaskSheet();
+          });
+          td.appendChild(inp);
+          return td;
+        };
+
+        const statusTd = document.createElement('td');
+        const sel = document.createElement('select');
+        ['Pending', 'In Progress', 'Done'].forEach(optVal => {
+          const opt = document.createElement('option');
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if (row.status === optVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+          taskRows[idx].status = sel.value;
+          saveTaskSheet();
+        });
+        statusTd.appendChild(sel);
+
+        const delTd = document.createElement('td');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'row-del-btn';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          taskRows.splice(idx, 1);
+          if (!taskRows.length) taskRows = defaultTaskRows(getActiveRoomKey());
+          saveTaskSheet();
+          renderTaskSheet();
+        });
+        delTd.appendChild(delBtn);
+
+        tr.appendChild(makeInput('date'));
+        tr.appendChild(makeInput('roomId'));
+        tr.appendChild(makeInput('task'));
+        tr.appendChild(statusTd);
+        tr.appendChild(makeInput('minutes', 'number'));
+        tr.appendChild(makeInput('notes'));
+        tr.appendChild(delTd);
+        tbody.appendChild(tr);
+      });
+
+      updateSheetSummary();
+    }
+
+    function addTaskRow(prefill = {}) {
+      const roomKey = getActiveRoomKey();
+      taskRows.push({
+        date: prefill.date || new Date().toISOString().slice(0, 10),
+        roomId: prefill.roomId || roomKey,
+        task: prefill.task || '',
+        status: prefill.status || 'Pending',
+        minutes: Number(prefill.minutes) || 25,
+        notes: prefill.notes || ''
+      });
+      saveTaskSheet();
+      renderTaskSheet();
+    }
+
+    document.getElementById('add-task-row-btn').addEventListener('click', () => addTaskRow());
+
+    document.getElementById('add-timer-task-btn').addEventListener('click', () => {
+      const timerText = document.getElementById('timer-display').textContent.trim();
+      const [m, s] = timerText.split(':').map(Number);
+      const elapsed = Math.max(1, 25 - (m || 0) - ((s || 0) > 30 ? 1 : 0));
+      addTaskRow({
+        task: lastChatNote || 'Study Session',
+        status: 'Done',
+        minutes: elapsed,
+        notes: `Timer left: ${timerText}`
+      });
+      statusText.textContent = "Logged timer task into Daily Task Sheet.";
+    });
+
+    document.getElementById('copy-sheet-tsv-btn').addEventListener('click', () => {
+      const header = ['Date', 'Room_ID', 'Task', 'Status', 'Minutes', 'Notes'].join('\t');
+      const lines = taskRows.map(r => [r.date, r.roomId, r.task, r.status, r.minutes, r.notes].join('\t'));
+      const tsv = [header, ...lines].join('\n');
+      navigator.clipboard.writeText(tsv).then(() => {
+        statusText.textContent = "Copied Daily Task Sheet (TSV) — paste straight into Excel.";
+      }).catch(() => alert(tsv));
+    });
+
+    async function ensureXlsxLib() {
+      if (xlsxLoaded && window.XLSX) return true;
+      try {
+        await loadScript(['https:/', 'cdn.sheetjs.com', 'xlsx-0.20.3', 'package', 'dist', 'xlsx.full.min.js']);
+        xlsxLoaded = Boolean(window.XLSX);
+      } catch {
+        xlsxLoaded = false;
+      }
+      return xlsxLoaded;
+    }
+
+    document.getElementById('export-xlsx-btn').addEventListener('click', async () => {
+      const roomKey = sanitizeRoomId(getActiveRoomKey());
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const rows = taskRows.map(r => ({
+        Date: r.date,
+        Room_ID: r.roomId,
+        Task: r.task,
+        Status: r.status,
+        Minutes: Number(r.minutes) || 0,
+        Notes: r.notes
+      }));
+
+      if (await ensureXlsxLib()) {
+        const ws = window.XLSX.utils.json_to_sheet(rows);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, 'DailyTasks');
+        window.XLSX.writeFile(wb, `daily-tasks-${roomKey}-${dateStr}.xlsx`);
+        statusText.textContent = "Exported Excel (.xlsx) task sheet.";
+        return;
+      }
+
+      const headers = ['Date', 'Room_ID', 'Task', 'Status', 'Minutes', 'Notes'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-tasks-${roomKey}-${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const sheetFileInput = document.getElementById('sheet-file-input');
+    document.getElementById('import-sheet-btn').addEventListener('click', () => sheetFileInput.click());
+
+    sheetFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const normalizeRows = (rawRows) => rawRows
+        .map(r => ({
+          date: String(r.Date ?? r.date ?? new Date().toISOString().slice(0, 10)),
+          roomId: String(r.Room_ID ?? r.roomId ?? getActiveRoomKey()),
+          task: String(r.Task ?? r.task ?? ''),
+          status: ['Pending', 'In Progress', 'Done'].includes(r.Status ?? r.status) ? (r.Status ?? r.status) : 'Pending',
+          minutes: Number(r.Minutes ?? r.minutes ?? 0) || 0,
+          notes: String(r.Notes ?? r.notes ?? '')
+        }))
+        .filter(r => r.task || r.notes || r.minutes);
+
+      if (/\.xlsx?$/i.test(file.name) && await ensureXlsxLib()) {
+        const buf = await file.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const json = window.XLSX.utils.sheet_to_json(firstSheet);
+        const imported = normalizeRows(json);
+        if (imported.length) {
+          taskRows = imported;
+          saveTaskSheet();
+          renderTaskSheet();
+          statusText.textContent = `Imported ${imported.length} rows from ${file.name}.`;
+        }
+      } else {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if (lines.length > 1) {
+          const splitCsv = line => line.split(',').map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+          const headers = splitCsv(lines[0]);
+          const objs = lines.slice(1).map(l => {
+            const vals = splitCsv(l);
+            return Object.fromEntries(headers.map((h, i) => [h, vals[i] ?? '']));
+          });
+          const imported = normalizeRows(objs);
+          if (imported.length) {
+            taskRows = imported;
+            saveTaskSheet();
+            renderTaskSheet();
+            statusText.textContent = `Imported ${imported.length} rows from ${file.name}.`;
+          }
+        }
+      }
+      sheetFileInput.value = '';
+    });
+
+    document.getElementById('sync-sheet-btn').addEventListener('click', () => {
+      if (dataConn && dataConn.open) {
+        dataConn.send({ type: 'sheet-sync', rows: taskRows.slice(0, 200) });
+        statusText.textContent = "Synced Daily Task Sheet with partner.";
+      } else {
+        alert("Connect to your partner first to sync the task sheet.");
+      }
+    });
 
     // --- EXCEL / CSV DAILY LOG HELPERS ---
     function getSavedLogs() {
@@ -523,24 +855,38 @@
     // --- DOCK TAB SWITCHER ---
     const ytTabBtn = document.getElementById('open-yt-tab');
     const tgTabBtn = document.getElementById('open-tg-tab');
+    const sheetTabBtn = document.getElementById('open-sheet-tab');
     const ytSection = document.getElementById('yt-section');
     const tgSection = document.getElementById('tg-section');
+    const sheetSection = document.getElementById('sheet-section');
 
     function switchMediaTab(tab, broadcast = true) {
       if (tab === 'youtube') {
         const isAlreadyOpen = ytSection.classList.contains('open');
         ytSection.classList.toggle('open', !isAlreadyOpen);
         tgSection.classList.remove('open');
+        sheetSection.classList.remove('open');
         ytTabBtn.classList.toggle('active-yt', !isAlreadyOpen);
         tgTabBtn.classList.remove('active-tg');
+        sheetTabBtn.classList.remove('active-sheet');
         if (!isAlreadyOpen && tgVideo) tgVideo.pause();
       } else if (tab === 'telegram') {
         const isAlreadyOpen = tgSection.classList.contains('open');
         tgSection.classList.toggle('open', !isAlreadyOpen);
         ytSection.classList.remove('open');
+        sheetSection.classList.remove('open');
         tgTabBtn.classList.toggle('active-tg', !isAlreadyOpen);
         ytTabBtn.classList.remove('active-yt');
+        sheetTabBtn.classList.remove('active-sheet');
         if (!isAlreadyOpen && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+      } else if (tab === 'sheet') {
+        const isAlreadyOpen = sheetSection.classList.contains('open');
+        sheetSection.classList.toggle('open', !isAlreadyOpen);
+        ytSection.classList.remove('open');
+        tgSection.classList.remove('open');
+        sheetTabBtn.classList.toggle('active-sheet', !isAlreadyOpen);
+        ytTabBtn.classList.remove('active-yt');
+        tgTabBtn.classList.remove('active-tg');
       }
 
       if (broadcast && dataConn && dataConn.open) {
@@ -550,6 +896,7 @@
 
     ytTabBtn.addEventListener('click', () => switchMediaTab('youtube', true));
     tgTabBtn.addEventListener('click', () => switchMediaTab('telegram', true));
+    sheetTabBtn.addEventListener('click', () => switchMediaTab('sheet', true));
 
     // --- 1. YOUTUBE ENGINE ---
     window.onYouTubeIframeAPIReady = function () {
@@ -727,7 +1074,7 @@
       }
     });
 
-    // --- 3. DATA CHANNEL SYNC (MEDIA + LIVE CHAT) ---
+    // --- 3. DATA CHANNEL SYNC (MEDIA + SHEET + LIVE CHAT) ---
     function setupDataConnection(conn) {
       if (dataConn && dataConn !== conn) {
         dataConn.close();
@@ -758,6 +1105,18 @@
             unreadChatCount += 1;
             updateChatBadge();
           }
+        } else if (data.type === 'sheet-sync' && Array.isArray(data.rows)) {
+          taskRows = data.rows.map(r => ({
+            date: String(r.date || '').slice(0, 20),
+            roomId: String(r.roomId || '').slice(0, 48),
+            task: String(r.task || '').slice(0, 200),
+            status: ['Pending', 'In Progress', 'Done'].includes(r.status) ? r.status : 'Pending',
+            minutes: Number(r.minutes) || 0,
+            notes: String(r.notes || '').slice(0, 300)
+          }));
+          saveTaskSheet();
+          renderTaskSheet();
+          statusText.textContent = "Received updated Daily Task Sheet from partner.";
         } else if (data.type === 'switch-tab') {
           switchMediaTab(data.tab, false);
         } else if (data.type === 'yt-load') {
@@ -854,6 +1213,7 @@
 
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
+        loadTaskSheetForRoom(id);
         if (targetId) {
           localStorage.setItem(ROOM_STORAGE_KEY, id);
           const url = new URL(window.location.href);
@@ -904,6 +1264,7 @@
       if (savedRoom) {
         roomIdInput.value = savedRoom;
       }
+      loadTaskSheetForRoom(savedRoom || 'default-room');
 
       const ytHost = ['www', 'youtube', 'com'].join('.');
       loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
