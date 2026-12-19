@@ -18,7 +18,36 @@
     button.danger { background: #ef4444; }
     button.success { background: #10b981; }
 
-    .status-bar { font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
+    .status-bar { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
+
+    /* Small 3-state partner status light */
+    .partner-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+    .status-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    }
+    .status-light.green {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    }
+    .status-light.yellow {
+      background: #facc15;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+    }
 
     /* Small circular camera bubbles: fixed bottom-right, hidden until unlocked & toggled */
     .video-grid {
@@ -234,7 +263,13 @@
     <button id="join-btn" type="button">Join Partner</button>
   </div>
 
-  <div class="status-bar" id="status-text">Loading app...</div>
+  <div class="status-bar">
+    <span class="partner-indicator" id="partner-indicator" title="Red: Partner not joined · Yellow: Joined, Pomodoro off · Green: Joined & Pomodoro on">
+      <span class="status-light" id="partner-light"></span>
+      <span id="partner-light-label">Partner not joined</span>
+    </span>
+    <span id="status-text">Loading app...</span>
+  </div>
 
   <div class="video-grid" id="video-grid">
     <div class="video-box">
@@ -392,6 +427,9 @@
     let dataConn = null;
     let partnerIdCache = null;
     let hasRealMedia = false;
+    let partnerJoined = false;
+    let partnerPomodoroRunning = false;
+    let partnerTimerText = "";
 
     let ytPlayer = null;
     let ytReady = false;
@@ -407,6 +445,8 @@
 
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
+    const partnerLight = document.getElementById('partner-light');
+    const partnerLightLabel = document.getElementById('partner-light-label');
     const videoGrid = document.getElementById('video-grid');
     const camDockToggle = document.getElementById('cam-dock-toggle');
     const lockMediaBtn = document.getElementById('lock-media-btn');
@@ -429,6 +469,30 @@
         { urls: 'turn:' + ['openrelay', 'metered', 'ca'].join('.') + ':443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
       ]
     };
+
+    function updatePartnerIndicator() {
+      partnerLight.classList.remove('green', 'yellow');
+      if (!partnerJoined) {
+        partnerLightLabel.textContent = 'Partner not joined';
+      } else if (!partnerPomodoroRunning) {
+        partnerLight.classList.add('yellow');
+        partnerLightLabel.textContent = 'Partner here · Pomodoro off';
+      } else {
+        partnerLight.classList.add('green');
+        partnerLightLabel.textContent = partnerTimerText
+          ? `Partner here · Pomodoro ${partnerTimerText}`
+          : 'Partner here · Pomodoro on';
+      }
+    }
+
+    function sendTimerState() {
+      if (!dataConn || !dataConn.open) return;
+      dataConn.send({
+        type: 'timer-state',
+        running: Boolean(timerInterval),
+        timeLeft
+      });
+    }
 
     function sanitizeRoomId(raw) {
       return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
@@ -1159,31 +1223,55 @@
       }
     });
 
-    // --- 3. DATA CHANNEL SYNC (MEDIA + SHEET + LIVE CHAT) ---
+    // --- 3. DATA CHANNEL SYNC (MEDIA + SHEET + TIMER + LIVE CHAT) ---
     function setupDataConnection(conn) {
       if (dataConn && dataConn !== conn) {
         dataConn.close();
       }
       dataConn = conn;
+      partnerJoined = Boolean(conn.open);
+      updatePartnerIndicator();
       chatConnState.textContent = conn.open ? 'Connected' : 'Connecting...';
       chatConnState.style.color = conn.open ? '#10b981' : '#fbbf24';
 
       conn.on('open', () => {
         if (dataConn !== conn) return;
+        partnerJoined = true;
+        updatePartnerIndicator();
         chatConnState.textContent = 'Connected';
         chatConnState.style.color = '#10b981';
+        sendTimerState();
       });
 
       conn.on('close', () => {
         if (dataConn !== conn) return;
+        partnerJoined = false;
+        partnerPomodoroRunning = false;
+        partnerTimerText = "";
+        updatePartnerIndicator();
         chatConnState.textContent = 'Disconnected';
         chatConnState.style.color = '#9ca3af';
+      });
+
+      conn.on('error', () => {
+        if (dataConn !== conn) return;
+        partnerJoined = false;
+        partnerPomodoroRunning = false;
+        updatePartnerIndicator();
       });
 
       conn.on('data', (data) => {
         if (!data || typeof data !== 'object') return;
 
-        if (data.type === 'chat' && typeof data.text === 'string') {
+        if (data.type === 'timer-state') {
+          partnerJoined = true;
+          partnerPomodoroRunning = Boolean(data.running);
+          const secs = Math.max(0, Number(data.timeLeft) || 0);
+          const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+          const ss = String(secs % 60).padStart(2, '0');
+          partnerTimerText = `${mm}:${ss}`;
+          updatePartnerIndicator();
+        } else if (data.type === 'chat' && typeof data.text === 'string') {
           const cleanText = data.text.slice(0, 1000);
           appendChatMessage(cleanText, 'peer', data.ts);
           if (!chatDrawer.classList.contains('open')) {
@@ -1292,6 +1380,9 @@
         peer.destroy();
         peer = null;
       }
+      partnerJoined = false;
+      partnerPomodoroRunning = false;
+      updatePartnerIndicator();
 
       const targetId = sanitizeRoomId(requestedId);
       document.getElementById('my-id').textContent = targetId ? `Claiming ${targetId}...` : 'Connecting...';
@@ -1339,6 +1430,7 @@
     }
 
     async function init() {
+      updatePartnerIndicator();
       localStream = createDummyStream();
       const localVideo = document.getElementById('local-video');
       localVideo.srcObject = localStream;
@@ -1391,6 +1483,8 @@
     function handleCallStream(call) {
       activeCall = call;
       call.on('stream', (remoteStream) => {
+        partnerJoined = true;
+        updatePartnerIndicator();
         const remoteVideo = document.getElementById('remote-video');
         remoteVideo.srcObject = remoteStream;
         remoteVideo.muted = true;
@@ -1485,14 +1579,20 @@
         clearInterval(timerInterval);
         timerInterval = null;
         btn.textContent = "Resume Focus";
+        sendTimerState();
       } else {
         btn.textContent = "Pause";
+        sendTimerState();
         timerInterval = setInterval(() => {
           if (timeLeft > 0) {
             timeLeft--;
             updateTimerDisplay();
+            if (timeLeft % 15 === 0) sendTimerState();
           } else {
             clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "Start Focus";
+            sendTimerState();
             alert("Focus session complete! Take a 5-minute break.");
           }
         }, 1000);
@@ -1505,6 +1605,7 @@
       timeLeft = 25 * 60;
       updateTimerDisplay();
       document.getElementById('timer-btn').textContent = "Start Focus";
+      sendTimerState();
     });
 
     init();
