@@ -10,7 +10,7 @@
     h1 { font-size: 1.4rem; margin-bottom: 15px; }
 
     .controls-top, .media-panel-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
-    input[type="text"] { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 210px; }
+    input[type="text"] { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 185px; }
     button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
     button:hover { background: #2563eb; }
     button.secondary { background: #374151; }
@@ -173,10 +173,12 @@
   <h1>1-on-1 Live Study Room</h1>
 
   <div class="controls-top">
-    <span>Your ID: <strong id="my-id">Connecting...</strong></span>
-    <button class="secondary" id="copy-btn">Copy Invite Link</button>
-    <input type="text" id="peer-id-input" placeholder="Paste partner's ID" />
-    <button id="join-btn">Join Partner</button>
+    <span>Room ID: <strong id="my-id">Connecting...</strong></span>
+    <input type="text" id="room-id-input" placeholder="Fixed Room ID (e.g. study-2728)" />
+    <button class="secondary" id="set-room-btn" type="button">Use Room ID</button>
+    <button class="secondary" id="copy-btn" type="button">Copy Invite Link</button>
+    <input type="text" id="peer-id-input" placeholder="Partner's Room ID (optional)" />
+    <button id="join-btn" type="button">Join Partner</button>
   </div>
 
   <div class="status-bar" id="status-text">Loading app...</div>
@@ -203,6 +205,8 @@
     <span class="timer" id="timer-display">25:00</span>
     <button id="timer-btn">Start Focus</button>
     <button id="reset-btn" class="secondary">Reset</button>
+    <button id="copy-log-btn" class="secondary" type="button">Copy Log Row</button>
+    <button id="download-csv-btn" class="secondary" type="button">Export CSV</button>
   </div>
 
   <!-- Unified Media & Chat Dock -->
@@ -278,9 +282,12 @@
 
   <script>
     const CAM_PASSCODE = "2728";
+    const ROOM_STORAGE_KEY = "duo_study_fixed_room_id";
+    const LOG_STORAGE_KEY = "duo_study_daily_logs";
 
     let localStream = null;
     let peer = null;
+    let peerJsLoaded = false;
     let activeCall = null;
     let dataConn = null;
     let partnerIdCache = null;
@@ -295,12 +302,14 @@
     let mediaUnlocked = false;
     let showCamDock = false;
     let unreadChatCount = 0;
+    let lastChatNote = "";
 
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
     const videoGrid = document.getElementById('video-grid');
     const camDockToggle = document.getElementById('cam-dock-toggle');
     const lockMediaBtn = document.getElementById('lock-media-btn');
+    const roomIdInput = document.getElementById('room-id-input');
 
     const chatDrawer = document.getElementById('chat-drawer');
     const chatTabBtn = document.getElementById('open-chat-tab');
@@ -309,6 +318,20 @@
     const chatForm = document.getElementById('chat-form');
     const chatInput = document.getElementById('chat-input');
     const chatConnState = document.getElementById('chat-conn-state');
+
+    const ICE_CONFIG = {
+      iceServers: [
+        { urls: ['stun:stun', 'l', 'google', 'com:19302'].join('.') },
+        { urls: ['stun:stun1', 'l', 'google', 'com:19302'].join('.') },
+        { urls: 'turn:' + ['openrelay', 'metered', 'ca'].join('.') + ':80', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:' + ['openrelay', 'metered', 'ca'].join('.') + ':443', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:' + ['openrelay', 'metered', 'ca'].join('.') + ':443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+      ]
+    };
+
+    function sanitizeRoomId(raw) {
+      return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+    }
 
     function syncCamVisibility() {
       const canShow = mediaUnlocked && showCamDock;
@@ -363,9 +386,7 @@
       document.getElementById('cam-btn').className = "secondary";
     }
 
-    camDockToggle.addEventListener('click', () => {
-      unlockMediaWithPasscode();
-    });
+    camDockToggle.addEventListener('click', () => unlockMediaWithPasscode());
 
     lockMediaBtn.addEventListener('click', () => {
       stopRealMedia();
@@ -384,6 +405,63 @@
         document.head.appendChild(script);
       });
     }
+
+    // --- EXCEL / CSV DAILY LOG HELPERS ---
+    function getSavedLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function buildCurrentLogRow() {
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const timeStr = now.toTimeString().slice(0, 8);
+      const roomId = document.getElementById('my-id').textContent.trim();
+      const partnerId = document.getElementById('peer-id-input').value.trim();
+      const timerText = document.getElementById('timer-display').textContent.trim();
+      const mediaSource = document.getElementById('tg-url-input').value.trim() || document.getElementById('yt-query-input').value.trim() || 'none';
+      return {
+        date: dateStr,
+        time: timeStr,
+        roomId,
+        partnerId,
+        timerRemaining: timerText,
+        mediaSource,
+        lastNote: lastChatNote
+      };
+    }
+
+    document.getElementById('copy-log-btn').addEventListener('click', () => {
+      const row = buildCurrentLogRow();
+      const logs = getSavedLogs();
+      logs.push(row);
+      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs));
+
+      const tsv = [row.date, row.time, row.roomId, row.partnerId, row.timerRemaining, row.mediaSource, row.lastNote].join('\t');
+      navigator.clipboard.writeText(tsv).then(() => {
+        statusText.textContent = "Copied Excel-ready log row & saved locally.";
+      }).catch(() => {
+        alert(tsv);
+      });
+    });
+
+    document.getElementById('download-csv-btn').addEventListener('click', () => {
+      const logs = getSavedLogs();
+      const rows = logs.length ? logs : [buildCurrentLogRow()];
+      const header = ['Date', 'Time', 'Room_ID', 'Partner_ID', 'Timer_Remaining', 'Media_Source', 'Last_Note'];
+      const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const csv = [header.map(esc).join(','), ...rows.map(r => [r.date, r.time, r.roomId, r.partnerId, r.timerRemaining, r.mediaSource, r.lastNote].map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `duo-study-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     // --- CHAT UI & HELPERS ---
     function updateChatBadge() {
@@ -407,6 +485,7 @@
     }
 
     function appendChatMessage(text, who, ts = Date.now()) {
+      lastChatNote = text;
       const row = document.createElement('div');
       row.className = `chat-msg ${who}`;
 
@@ -714,7 +793,7 @@
       });
     }
 
-    // --- 4. CAMERA & PEERJS ---
+    // --- 4. CAMERA & FIXED-ROOM PEERJS ---
     function createDummyStream() {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
@@ -762,49 +841,32 @@
       }
     }
 
-    async function init() {
-      localStream = createDummyStream();
-      const localVideo = document.getElementById('local-video');
-      localVideo.srcObject = localStream;
-      localVideo.play().catch(() => {});
-      syncCamVisibility();
-
-      const ytHost = ['www', 'youtube', 'com'].join('.');
-      loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
-
-      try {
-        await loadScript(['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js']);
-      } catch (e) {
-        statusText.textContent = "Failed to load PeerJS library. Check your internet connection.";
-        return;
+    function createPeerInstance(requestedId, autoJoinOnConflict = true) {
+      if (!peerJsLoaded) return;
+      if (peer) {
+        peer.destroy();
+        peer = null;
       }
 
-      const stun1 = ['stun:stun', 'l', 'google', 'com:19302'].join('.');
-      const stun2 = ['stun:stun1', 'l', 'google', 'com:19302'].join('.');
-      const turnHost = ['openrelay', 'metered', 'ca'].join('.');
-
-      peer = new Peer({
-        config: {
-          iceServers: [
-            { urls: stun1 },
-            { urls: stun2 },
-            { urls: 'turn:' + turnHost + ':80', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:' + turnHost + ':443', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:' + turnHost + ':443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-          ]
-        }
-      });
+      const targetId = sanitizeRoomId(requestedId);
+      document.getElementById('my-id').textContent = targetId ? `Claiming ${targetId}...` : 'Connecting...';
+      peer = targetId ? new Peer(targetId, { config: ICE_CONFIG }) : new Peer({ config: ICE_CONFIG });
 
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
+        if (targetId) {
+          localStorage.setItem(ROOM_STORAGE_KEY, id);
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', id);
+          window.history.replaceState({}, '', url);
+        }
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const joinId = urlParams.get('join');
+        const joinId = new URLSearchParams(window.location.search).get('join');
         if (joinId) {
           document.getElementById('peer-id-input').value = joinId;
           callPartner();
         } else {
-          statusText.textContent = "Ready (Cam & Mic locked OFF). Share invite link or join partner.";
+          statusText.textContent = `Room ${id} ready (Cam & Mic locked OFF).`;
         }
       });
 
@@ -819,17 +881,58 @@
       });
 
       peer.on('error', (err) => {
+        if (err.type === 'unavailable-id' && targetId && autoJoinOnConflict) {
+          document.getElementById('peer-id-input').value = targetId;
+          statusText.textContent = `Room ${targetId} is hosted by partner — joining as guest...`;
+          createPeerInstance('', false);
+          setTimeout(() => callPartner(), 800);
+          return;
+        }
         statusText.textContent = "Connection error: " + err.type;
       });
     }
 
+    async function init() {
+      localStream = createDummyStream();
+      const localVideo = document.getElementById('local-video');
+      localVideo.srcObject = localStream;
+      localVideo.play().catch(() => {});
+      syncCamVisibility();
+
+      const params = new URLSearchParams(window.location.search);
+      const savedRoom = sanitizeRoomId(params.get('room') || localStorage.getItem(ROOM_STORAGE_KEY) || '');
+      if (savedRoom) {
+        roomIdInput.value = savedRoom;
+      }
+
+      const ytHost = ['www', 'youtube', 'com'].join('.');
+      loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
+
+      try {
+        await loadScript(['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js']);
+        peerJsLoaded = true;
+      } catch (e) {
+        statusText.textContent = "Failed to load PeerJS library. Check your internet connection.";
+        return;
+      }
+
+      createPeerInstance(savedRoom, true);
+    }
+
+    document.getElementById('set-room-btn').addEventListener('click', () => {
+      const clean = sanitizeRoomId(roomIdInput.value);
+      if (!clean) return alert("Enter a Room ID (letters, numbers, - or _).");
+      roomIdInput.value = clean;
+      createPeerInstance(clean, true);
+    });
+
     function callPartner() {
-      const partnerId = document.getElementById('peer-id-input').value.trim();
-      if (!partnerId) return alert("Paste your partner's ID first.");
+      const partnerId = sanitizeRoomId(document.getElementById('peer-id-input').value);
+      if (!partnerId) return alert("Paste your partner's Room ID first.");
       if (!peer) return alert("Still connecting to network, wait 2 seconds.");
 
       partnerIdCache = partnerId;
-      statusText.textContent = "Connecting to study partner...";
+      statusText.textContent = `Connecting to ${partnerId}...`;
 
       const conn = peer.connect(partnerId);
       setupDataConnection(conn);
@@ -894,10 +997,10 @@
 
     document.getElementById('copy-btn').addEventListener('click', () => {
       const id = document.getElementById('my-id').textContent;
-      if (id === 'Connecting...') return alert("Wait a second for your ID to appear.");
-      const inviteUrl = window.location.origin + window.location.pathname + "?join=" + id;
+      if (id === 'Connecting...') return alert("Wait a second for your Room ID to appear.");
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(id)}&join=${encodeURIComponent(id)}`;
       navigator.clipboard.writeText(inviteUrl);
-      alert("Invite link copied! Send it to your partner.");
+      alert("Fixed Room invite link copied!");
     });
 
     document.getElementById('join-btn').addEventListener('click', callPartner);
