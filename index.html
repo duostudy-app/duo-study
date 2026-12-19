@@ -130,8 +130,94 @@
     .cam-dock-toggle:hover { background: #262626; color: #fff; opacity: 1; }
     .cam-dock-toggle.unlocked { border-color: #10b981; color: #34d399; }
 
-    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 1080px; }
-    .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
+    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 14px; width: 100%; max-width: 1080px; }
+    .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 6px; color: #10b981; }
+
+    /* Focus toggle switch */
+    .focus-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      user-select: none;
+    }
+    .focus-toggle input { display: none; }
+    .focus-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #374151;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .focus-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .focus-toggle input:checked + .focus-switch { background: #10b981; }
+    .focus-toggle input:checked + .focus-switch::after { transform: translateX(20px); }
+
+    /* Live 24-Hour Dual Study Tracker */
+    .study-tracker-card {
+      width: 100%;
+      max-width: 1080px;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .study-tracker-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .study-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .stat-chip {
+      background: #161616;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-chip.you { border-color: rgba(16, 185, 129, 0.5); color: #34d399; }
+    .stat-chip.partner { border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    #study-chart-canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      background: #151515;
+      border: 1px solid #2c2c2c;
+      border-radius: 8px;
+    }
 
     /* Live Chat Drawer */
     .chat-drawer {
@@ -291,11 +377,32 @@
     <button id="cam-btn" class="secondary" style="display:none;">Turn Off Cam</button>
     <button id="lock-media-btn" class="danger" style="display:none;">Lock Cam & Mic</button>
     <span class="timer" id="timer-display">25:00</span>
-    <button id="timer-btn">Start Focus</button>
-    <button id="reset-btn" class="secondary">Reset</button>
+    <label class="focus-toggle" title="Toggle ON to start focus timer, OFF to switch off timer">
+      <input type="checkbox" id="focus-toggle-input" />
+      <span class="focus-switch"></span>
+      <span id="focus-toggle-label">Focus Off</span>
+    </label>
+    <button id="reset-btn" class="secondary" type="button">Reset</button>
     <button id="copy-log-btn" class="secondary" type="button">Copy Log Row</button>
     <button id="download-csv-btn" class="secondary" type="button">Export CSV</button>
   </div>
+
+  <!-- Live 24-Hour Dual Study Time Tracker -->
+  <section class="study-tracker-card" aria-label="24-Hour Study Time Log">
+    <div class="study-tracker-header">
+      <strong>24-Hour Study Time Log (Cumulative)</strong>
+      <div class="study-stats">
+        <span class="stat-chip you" id="you-study-stat">You: 0m 0s (OFF)</span>
+        <span class="stat-chip partner" id="partner-study-stat">Partner: 0m 0s (OFF)</span>
+      </div>
+    </div>
+    <div class="chart-legend">
+      <span><i class="legend-dot" style="background:#10b981;"></i>You (cumulative min)</span>
+      <span><i class="legend-dot" style="background:#38bdf8;"></i>Partner (cumulative min)</span>
+      <span>X-axis: 00:00–24:00 (24h) · Y-axis: Time studied as of hour</span>
+    </div>
+    <canvas id="study-chart-canvas" width="1040" height="230"></canvas>
+  </section>
 
   <!-- Unified Media, Sheet & Chat Dock -->
   <div class="media-dock">
@@ -401,12 +508,10 @@
     </div>
     <p class="tg-hint">Public t.me links embed directly below (hit Play together). For automatic timestamp sync on large/private videos, both load the downloaded file.</p>
 
-    <!-- Official Telegram Post Embed Player -->
     <div class="tg-embed-wrapper" id="tg-embed-wrapper">
       <iframe id="tg-embed-frame" scrolling="yes" allowfullscreen></iframe>
     </div>
 
-    <!-- Local File Sync Player -->
     <div class="player-wrapper" id="tg-wrapper">
       <video id="tg-video-player" controls playsinline></video>
     </div>
@@ -417,6 +522,7 @@
     const ROOM_STORAGE_KEY = "duo_study_fixed_room_id";
     const LOG_STORAGE_KEY = "duo_study_daily_logs";
     const SHEET_STORAGE_PREFIX = "duo_study_task_sheet_v2_";
+    const STUDY_LOG_PREFIX = "duo_study_24h_v1_";
     const COMPLETION_STATES = ["Completed", "Not Completed"];
 
     let localStream = null;
@@ -443,6 +549,13 @@
     let lastChatNote = "";
     let taskRows = [];
 
+    let timeLeft = 25 * 60;
+    let timerInterval = null;
+    let lastTickMs = null;
+    let myBuckets = new Array(24).fill(0);
+    let partnerBuckets = new Array(24).fill(0);
+    let partnerTotalSeconds = 0;
+
     const YT_API_KEY = "AIzaSyBOnenK83XKRfzuw0XsGYzJlh8idBghGmg";
     const statusText = document.getElementById('status-text');
     const partnerLight = document.getElementById('partner-light');
@@ -451,6 +564,12 @@
     const camDockToggle = document.getElementById('cam-dock-toggle');
     const lockMediaBtn = document.getElementById('lock-media-btn');
     const roomIdInput = document.getElementById('room-id-input');
+
+    const focusToggleInput = document.getElementById('focus-toggle-input');
+    const focusToggleLabel = document.getElementById('focus-toggle-label');
+    const youStudyStat = document.getElementById('you-study-stat');
+    const partnerStudyStat = document.getElementById('partner-study-stat');
+    const studyCanvas = document.getElementById('study-chart-canvas');
 
     const chatDrawer = document.getElementById('chat-drawer');
     const chatTabBtn = document.getElementById('open-chat-tab');
@@ -483,6 +602,7 @@
           ? `Partner here · Pomodoro ${partnerTimerText}`
           : 'Partner here · Pomodoro on';
       }
+      drawStudyChart();
     }
 
     function sendTimerState() {
@@ -492,6 +612,17 @@
         running: Boolean(timerInterval),
         timeLeft
       });
+    }
+
+    function broadcastStudyState() {
+      sendTimerState();
+      if (dataConn && dataConn.open) {
+        dataConn.send({
+          type: 'study-log-sync',
+          buckets: myBuckets,
+          totalSeconds: myBuckets.reduce((a, b) => a + b, 0)
+        });
+      }
     }
 
     function sanitizeRoomId(raw) {
@@ -521,6 +652,163 @@
       return 'default-room';
     }
 
+    // --- 24-HOUR STUDY LOG & GRAPH ---
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadMyStudyBuckets() {
+      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getActiveRoomKey()) + '_' + todayKey();
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        myBuckets = Array.isArray(saved) && saved.length === 24
+          ? saved.map(n => Math.max(0, Number(n) || 0))
+          : new Array(24).fill(0);
+      } catch {
+        myBuckets = new Array(24).fill(0);
+      }
+    }
+
+    function saveMyStudyBuckets() {
+      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getActiveRoomKey()) + '_' + todayKey();
+      localStorage.setItem(key, JSON.stringify(myBuckets));
+    }
+
+    function recordStudiedSeconds(sec) {
+      if (sec <= 0) return;
+      const hour = new Date().getHours();
+      myBuckets[hour] = (myBuckets[hour] || 0) + sec;
+      saveMyStudyBuckets();
+    }
+
+    function toCumulativeMinutes(buckets) {
+      const out = [];
+      let sum = 0;
+      for (let h = 0; h < 24; h++) {
+        sum += (buckets[h] || 0) / 60;
+        out.push(sum);
+      }
+      return out;
+    }
+
+    function formatDuration(sec) {
+      const total = Math.max(0, Math.floor(sec));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m ${s}s`;
+    }
+
+    function drawStudyChart() {
+      const ctx = studyCanvas.getContext('2d');
+      const w = studyCanvas.width;
+      const h = studyCanvas.height;
+      const pad = { top: 20, right: 20, bottom: 36, left: 54 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const youCum = toCumulativeMinutes(myBuckets);
+      const partnerCum = toCumulativeMinutes(partnerBuckets);
+      const maxVal = Math.max(30, ...youCum, ...partnerCum);
+
+      ctx.strokeStyle = '#2a2a2a';
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '11px system-ui, sans-serif';
+
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + plotH - (i / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(`${Math.round((maxVal * i) / 4)}m`, 8, y + 4);
+      }
+
+      for (let hr = 0; hr <= 24; hr += 3) {
+        const x = pad.left + (hr / 24) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillText(`${String(hr).padStart(2, '0')}:00`, x - 16, h - 12);
+      }
+
+      const drawSeries = (series, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        series.forEach((val, idx) => {
+          const x = pad.left + ((idx + 1) / 24) * plotW;
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        series.forEach((val, idx) => {
+          if (val <= 0) return;
+          const x = pad.left + ((idx + 1) / 24) * plotW;
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      };
+
+      drawSeries(youCum, '#10b981');
+      drawSeries(partnerCum, '#38bdf8');
+
+      const myTotal = myBuckets.reduce((a, b) => a + b, 0);
+      const pTotal = partnerJoined ? (partnerTotalSeconds || partnerBuckets.reduce((a, b) => a + b, 0)) : 0;
+      youStudyStat.textContent = `You: ${formatDuration(myTotal)} (${timerInterval ? 'ON' : 'OFF'})`;
+      partnerStudyStat.textContent = partnerJoined
+        ? `Partner: ${formatDuration(pTotal)} (${partnerPomodoroRunning ? 'ON' : 'OFF'})`
+        : 'Partner: offline';
+    }
+
+    function setFocusTimerRunning(shouldRun) {
+      if (shouldRun && !timerInterval) {
+        lastTickMs = Date.now();
+        focusToggleInput.checked = true;
+        focusToggleLabel.textContent = 'Focus On';
+        broadcastStudyState();
+        timerInterval = setInterval(() => {
+          const now = Date.now();
+          const delta = lastTickMs ? Math.max(1, Math.round((now - lastTickMs) / 1000)) : 1;
+          lastTickMs = now;
+          recordStudiedSeconds(delta);
+
+          if (timeLeft > 0) {
+            timeLeft = Math.max(0, timeLeft - 1);
+            updateTimerDisplay();
+            if (timeLeft % 15 === 0) broadcastStudyState();
+          } else {
+            setFocusTimerRunning(false);
+            alert('Focus session complete! Take a 5-minute break.');
+          }
+          drawStudyChart();
+        }, 1000);
+      } else if (!shouldRun) {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        lastTickMs = null;
+        focusToggleInput.checked = false;
+        focusToggleLabel.textContent = 'Focus Off';
+        saveMyStudyBuckets();
+        broadcastStudyState();
+        drawStudyChart();
+      }
+    }
+
+    focusToggleInput.addEventListener('change', () => setFocusTimerRunning(focusToggleInput.checked));
+
+    // --- CAMERA LOCK & DOCK ---
     function syncCamVisibility() {
       const canShow = mediaUnlocked && showCamDock;
       videoGrid.classList.toggle('revealed', canShow);
@@ -546,16 +834,16 @@
         syncCamVisibility();
         return true;
       }
-      const entered = window.prompt("Enter camera & mic passcode:");
+      const entered = window.prompt('Enter camera & mic passcode:');
       if (entered === null) return false;
       if (entered.trim() !== CAM_PASSCODE) {
-        alert("Incorrect passcode.");
+        alert('Incorrect passcode.');
         return false;
       }
       mediaUnlocked = true;
       showCamDock = true;
       syncCamVisibility();
-      statusText.textContent = "Cam & mic controls unlocked (still OFF by default).";
+      statusText.textContent = 'Cam & mic controls unlocked (still OFF by default).';
       return true;
     }
 
@@ -568,10 +856,10 @@
       const localVideo = document.getElementById('local-video');
       localVideo.srcObject = localStream;
       localVideo.play().catch(() => {});
-      document.getElementById('mic-btn').textContent = "Mute Mic";
-      document.getElementById('mic-btn').className = "secondary";
-      document.getElementById('cam-btn').textContent = "Turn Off Cam";
-      document.getElementById('cam-btn').className = "secondary";
+      document.getElementById('mic-btn').textContent = 'Mute Mic';
+      document.getElementById('mic-btn').className = 'secondary';
+      document.getElementById('cam-btn').textContent = 'Turn Off Cam';
+      document.getElementById('cam-btn').className = 'secondary';
     }
 
     camDockToggle.addEventListener('click', () => unlockMediaWithPasscode());
@@ -581,7 +869,7 @@
       mediaUnlocked = false;
       showCamDock = false;
       syncCamVisibility();
-      statusText.textContent = "Cam & mic locked and closed.";
+      statusText.textContent = 'Cam & mic locked and closed.';
     });
 
     function loadScript(parts) {
@@ -594,7 +882,7 @@
       });
     }
 
-    // --- DAILY TASK EXCEL SHEET (INDIVIDUAL USER RECORDS) ---
+    // --- DAILY TASK EXCEL SHEET ---
     function defaultTaskRows(roomKey) {
       const today = new Date().toISOString().slice(0, 10);
       return [
@@ -756,7 +1044,7 @@
         minutes: elapsed,
         notes: `Timer left: ${timerText}`
       });
-      statusText.textContent = "Logged timer task with your status as Completed.";
+      statusText.textContent = 'Logged timer task with your status as Completed.';
     });
 
     function buildExportRows() {
@@ -781,7 +1069,7 @@
       const headers = ['Date', 'Room_ID', 'Task', 'Your_Status', 'Partner_Status', 'Who_Completed', 'Minutes', 'Notes'];
       const tsv = [headers.join('\t'), ...rows.map(r => headers.map(h => r[h]).join('\t'))].join('\n');
       navigator.clipboard.writeText(tsv).then(() => {
-        statusText.textContent = "Copied Daily Task Sheet (TSV) — paste straight into Excel.";
+        statusText.textContent = 'Copied Daily Task Sheet (TSV) — paste straight into Excel.';
       }).catch(() => alert(tsv));
     });
 
@@ -798,7 +1086,7 @@
 
     document.getElementById('export-xlsx-btn').addEventListener('click', async () => {
       const roomKey = sanitizeRoomId(getActiveRoomKey());
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const dateStr = todayKey();
       const rows = buildExportRows();
 
       if (await ensureXlsxLib()) {
@@ -806,7 +1094,7 @@
         const wb = window.XLSX.utils.book_new();
         window.XLSX.utils.book_append_sheet(wb, ws, 'DailyTasks');
         window.XLSX.writeFile(wb, `daily-tasks-${roomKey}-${dateStr}.xlsx`);
-        statusText.textContent = "Exported Excel (.xlsx) task sheet.";
+        statusText.textContent = 'Exported Excel (.xlsx) task sheet.';
         return;
       }
 
@@ -833,7 +1121,7 @@
         .map(r => {
           const fallbackStatus = r.Status ?? r.status ?? 'Not Completed';
           return {
-            date: String(r.Date ?? r.date ?? new Date().toISOString().slice(0, 10)),
+            date: String(r.Date ?? r.date ?? todayKey()),
             roomId: String(r.Room_ID ?? r.roomId ?? getActiveRoomKey()),
             task: String(r.Task ?? r.task ?? ''),
             yourStatus: normalizeCompletion(r.Your_Status ?? r.yourStatus ?? fallbackStatus),
@@ -881,9 +1169,9 @@
     document.getElementById('sync-sheet-btn').addEventListener('click', () => {
       if (dataConn && dataConn.open) {
         dataConn.send({ type: 'sheet-sync', rows: taskRows.slice(0, 200) });
-        statusText.textContent = "Synced Daily Task Sheet with partner.";
+        statusText.textContent = 'Synced Daily Task Sheet with partner.';
       } else {
-        alert("Connect to your partner first to sync the task sheet.");
+        alert('Connect to your partner first to sync the task sheet.');
       }
     });
 
@@ -923,7 +1211,7 @@
 
       const tsv = [row.date, row.time, row.roomId, row.partnerId, row.timerRemaining, row.mediaSource, row.lastNote].join('\t');
       navigator.clipboard.writeText(tsv).then(() => {
-        statusText.textContent = "Copied Excel-ready log row & saved locally.";
+        statusText.textContent = 'Copied Excel-ready log row & saved locally.';
       }).catch(() => {
         alert(tsv);
       });
@@ -939,7 +1227,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `duo-study-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `duo-study-log-${todayKey()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1171,7 +1459,7 @@
 
     document.getElementById('load-tg-url-btn').addEventListener('click', () => {
       const url = document.getElementById('tg-url-input').value.trim();
-      if (!url) return alert("Paste a public Telegram post link (t.me/...) or direct .mp4 URL first.");
+      if (!url) return alert('Paste a public Telegram post link (t.me/...) or direct .mp4 URL first.');
       loadTelegramSource(url, true);
     });
 
@@ -1187,7 +1475,7 @@
         const tgEmbedUrl = ['https:/', 't.me', tgMatch[1]].join('/') + '?embed=1&dark=1';
         tgEmbedFrame.src = tgEmbedUrl;
         tgEmbedWrapper.style.display = 'block';
-        statusText.textContent = "Telegram post loaded for both! Tap Play together.";
+        statusText.textContent = 'Telegram post loaded for both! Tap Play together.';
       } else {
         tgEmbedWrapper.style.display = 'none';
         tgEmbedFrame.src = '';
@@ -1219,11 +1507,11 @@
     document.getElementById('sync-tg-btn').addEventListener('click', () => {
       if (dataConn && dataConn.open) {
         dataConn.send({ type: 'tg-play', time: tgVideo.currentTime });
-        statusText.textContent = "Synced Telegram video timestamp with partner!";
+        statusText.textContent = 'Synced Telegram video timestamp with partner!';
       }
     });
 
-    // --- 3. DATA CHANNEL SYNC (MEDIA + SHEET + TIMER + LIVE CHAT) ---
+    // --- 3. DATA CHANNEL SYNC ---
     function setupDataConnection(conn) {
       if (dataConn && dataConn !== conn) {
         dataConn.close();
@@ -1240,14 +1528,16 @@
         updatePartnerIndicator();
         chatConnState.textContent = 'Connected';
         chatConnState.style.color = '#10b981';
-        sendTimerState();
+        broadcastStudyState();
       });
 
       conn.on('close', () => {
         if (dataConn !== conn) return;
         partnerJoined = false;
         partnerPomodoroRunning = false;
-        partnerTimerText = "";
+        partnerTimerText = '';
+        partnerTotalSeconds = 0;
+        partnerBuckets = new Array(24).fill(0);
         updatePartnerIndicator();
         chatConnState.textContent = 'Disconnected';
         chatConnState.style.color = '#9ca3af';
@@ -1271,6 +1561,11 @@
           const ss = String(secs % 60).padStart(2, '0');
           partnerTimerText = `${mm}:${ss}`;
           updatePartnerIndicator();
+        } else if (data.type === 'study-log-sync' && Array.isArray(data.buckets)) {
+          partnerJoined = true;
+          partnerBuckets = data.buckets.slice(0, 24).map(n => Math.max(0, Number(n) || 0));
+          partnerTotalSeconds = Math.max(0, Number(data.totalSeconds) || partnerBuckets.reduce((a, b) => a + b, 0));
+          drawStudyChart();
         } else if (data.type === 'chat' && typeof data.text === 'string') {
           const cleanText = data.text.slice(0, 1000);
           appendChatMessage(cleanText, 'peer', data.ts);
@@ -1290,7 +1585,7 @@
           }));
           saveTaskSheet();
           renderTaskSheet();
-          statusText.textContent = "Received updated Daily Task Sheet from partner.";
+          statusText.textContent = 'Received updated Daily Task Sheet from partner.';
         } else if (data.type === 'switch-tab') {
           switchMediaTab(data.tab, false);
         } else if (data.type === 'yt-load') {
@@ -1346,9 +1641,9 @@
     async function enableRealMedia() {
       if (!mediaUnlocked && !unlockMediaWithPasscode()) return false;
       try {
-        statusText.textContent = "Requesting camera & mic permission...";
+        statusText.textContent = 'Requesting camera & mic permission...';
         const realStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 } },
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 } },
           audio: true
         });
 
@@ -1360,12 +1655,12 @@
         syncCamVisibility();
 
         if (partnerIdCache && peer) {
-          statusText.textContent = "Sending your live video to partner...";
+          statusText.textContent = 'Sending your live video to partner...';
           if (activeCall) activeCall.close();
           const newCall = peer.call(partnerIdCache, localStream);
           handleCallStream(newCall);
         } else {
-          statusText.textContent = "Camera & Mic ON! Ready to connect.";
+          statusText.textContent = 'Camera & Mic ON! Ready to connect.';
         }
         return true;
       } catch (err) {
@@ -1391,6 +1686,8 @@
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
         loadTaskSheetForRoom(id);
+        loadMyStudyBuckets();
+        drawStudyChart();
         if (targetId) {
           localStorage.setItem(ROOM_STORAGE_KEY, id);
           const url = new URL(window.location.href);
@@ -1412,7 +1709,7 @@
       peer.on('call', (call) => {
         partnerIdCache = call.peer;
         document.getElementById('peer-id-input').value = call.peer;
-        statusText.textContent = "Partner connected! Loading video...";
+        statusText.textContent = 'Partner connected! Loading video...';
         call.answer(localStream);
         handleCallStream(call);
       });
@@ -1425,7 +1722,7 @@
           setTimeout(() => callPartner(), 800);
           return;
         }
-        statusText.textContent = "Connection error: " + err.type;
+        statusText.textContent = 'Connection error: ' + err.type;
       });
     }
 
@@ -1443,6 +1740,8 @@
         roomIdInput.value = savedRoom;
       }
       loadTaskSheetForRoom(savedRoom || 'default-room');
+      loadMyStudyBuckets();
+      drawStudyChart();
 
       const ytHost = ['www', 'youtube', 'com'].join('.');
       loadScript(['https:/', ytHost, 'iframe_api']).catch(() => {});
@@ -1451,7 +1750,7 @@
         await loadScript(['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js']);
         peerJsLoaded = true;
       } catch (e) {
-        statusText.textContent = "Failed to load PeerJS library. Check your internet connection.";
+        statusText.textContent = 'Failed to load PeerJS library. Check your internet connection.';
         return;
       }
 
@@ -1460,7 +1759,7 @@
 
     document.getElementById('set-room-btn').addEventListener('click', () => {
       const clean = sanitizeRoomId(roomIdInput.value);
-      if (!clean) return alert("Enter a Room ID (letters, numbers, - or _).");
+      if (!clean) return alert('Enter a Room ID (letters, numbers, - or _).');
       roomIdInput.value = clean;
       createPeerInstance(clean, true);
     });
@@ -1468,7 +1767,7 @@
     function callPartner() {
       const partnerId = sanitizeRoomId(document.getElementById('peer-id-input').value);
       if (!partnerId) return alert("Paste your partner's Room ID first.");
-      if (!peer) return alert("Still connecting to network, wait 2 seconds.");
+      if (!peer) return alert('Still connecting to network, wait 2 seconds.');
 
       partnerIdCache = partnerId;
       statusText.textContent = `Connecting to ${partnerId}...`;
@@ -1492,12 +1791,12 @@
           document.getElementById('unmute-badge').style.display = 'block';
           statusText.textContent = "Connected! Tap partner's video box if you want to unmute their mic.";
         }).catch(() => {
-          statusText.textContent = "Tap the Study Partner box to start their video.";
+          statusText.textContent = 'Tap the Study Partner box to start their video.';
         });
       });
 
       call.on('close', () => {
-        statusText.textContent = "Partner disconnected or updating video...";
+        statusText.textContent = 'Partner disconnected or updating video...';
       });
     }
 
@@ -1522,7 +1821,7 @@
     document.getElementById('sync-yt-btn').addEventListener('click', () => {
       if (ytPlayer && dataConn && dataConn.open) {
         dataConn.send({ type: 'yt-play', time: ytPlayer.getCurrentTime() });
-        statusText.textContent = "Synced YouTube timestamp with partner!";
+        statusText.textContent = 'Synced YouTube timestamp with partner!';
       }
     });
 
@@ -1531,17 +1830,17 @@
       remoteVideo.muted = false;
       remoteVideo.play();
       document.getElementById('unmute-badge').style.display = 'none';
-      statusText.textContent = "Live audio & video active!";
+      statusText.textContent = 'Live audio & video active!';
     });
 
     document.getElementById('start-cam-btn').addEventListener('click', enableRealMedia);
 
     document.getElementById('copy-btn').addEventListener('click', () => {
       const id = document.getElementById('my-id').textContent;
-      if (id === 'Connecting...') return alert("Wait a second for your Room ID to appear.");
+      if (id === 'Connecting...') return alert('Wait a second for your Room ID to appear.');
       const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(id)}&join=${encodeURIComponent(id)}`;
       navigator.clipboard.writeText(inviteUrl);
-      alert("Fixed Room invite link copied!");
+      alert('Fixed Room invite link copied!');
     });
 
     document.getElementById('join-btn').addEventListener('click', callPartner);
@@ -1551,8 +1850,8 @@
       const track = localStream.getAudioTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('mic-btn');
-      btn.textContent = track.enabled ? "Mute Mic" : "Unmute Mic";
-      btn.className = track.enabled ? "secondary" : "danger";
+      btn.textContent = track.enabled ? 'Mute Mic' : 'Unmute Mic';
+      btn.className = track.enabled ? 'secondary' : 'danger';
     });
 
     document.getElementById('cam-btn').addEventListener('click', () => {
@@ -1560,12 +1859,9 @@
       const track = localStream.getVideoTracks()[0];
       track.enabled = !track.enabled;
       const btn = document.getElementById('cam-btn');
-      btn.textContent = track.enabled ? "Turn Off Cam" : "Turn On Cam";
-      btn.className = track.enabled ? "secondary" : "danger";
+      btn.textContent = track.enabled ? 'Turn Off Cam' : 'Turn On Cam';
+      btn.className = track.enabled ? 'secondary' : 'danger';
     });
-
-    let timeLeft = 25 * 60;
-    let timerInterval = null;
 
     function updateTimerDisplay() {
       const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
@@ -1573,39 +1869,11 @@
       document.getElementById('timer-display').textContent = `${mins}:${secs}`;
     }
 
-    document.getElementById('timer-btn').addEventListener('click', () => {
-      const btn = document.getElementById('timer-btn');
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        btn.textContent = "Resume Focus";
-        sendTimerState();
-      } else {
-        btn.textContent = "Pause";
-        sendTimerState();
-        timerInterval = setInterval(() => {
-          if (timeLeft > 0) {
-            timeLeft--;
-            updateTimerDisplay();
-            if (timeLeft % 15 === 0) sendTimerState();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            btn.textContent = "Start Focus";
-            sendTimerState();
-            alert("Focus session complete! Take a 5-minute break.");
-          }
-        }, 1000);
-      }
-    });
-
     document.getElementById('reset-btn').addEventListener('click', () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      setFocusTimerRunning(false);
       timeLeft = 25 * 60;
       updateTimerDisplay();
-      document.getElementById('timer-btn').textContent = "Start Focus";
-      sendTimerState();
+      broadcastStudyState();
     });
 
     init();
