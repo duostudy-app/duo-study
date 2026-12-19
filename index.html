@@ -9,7 +9,7 @@
     body { background: #121212; color: #f5f5f5; display: flex; flex-direction: column; align-items: center; min-height: 140vh; padding: 20px 20px 180px; }
     h1 { font-size: 1.4rem; margin-bottom: 15px; }
 
-    .controls-top, .media-panel-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
+    .controls-top, .media-panel-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 12px; align-items: center; justify-content: center; width: 100%; max-width: 1080px; }
     input[type="text"] { padding: 8px 12px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: #fff; min-width: 185px; }
     button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: white; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
     button:hover { background: #2563eb; }
@@ -101,14 +101,14 @@
     .cam-dock-toggle:hover { background: #262626; color: #fff; opacity: 1; }
     .cam-dock-toggle.unlocked { border-color: #10b981; color: #34d399; }
 
-    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 1000px; }
+    .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 1080px; }
     .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 10px; color: #10b981; }
 
     /* Live Chat Drawer */
     .chat-drawer {
       display: none;
       width: 100%;
-      max-width: 1000px;
+      max-width: 1080px;
       background: #1e1e1e;
       border: 1px solid #2e2e2e;
       border-radius: 12px;
@@ -149,7 +149,7 @@
     .dock-btn.active-sheet { background: rgba(234, 179, 8, 0.15); color: #facc15; border-color: #facc15; }
 
     /* Shared Media Section */
-    .media-section { width: 100%; max-width: 1000px; display: none; flex-direction: column; align-items: center; }
+    .media-section { width: 100%; max-width: 1080px; display: none; flex-direction: column; align-items: center; }
     .media-section.open { display: flex; }
 
     /* Daily Task Excel Sheet */
@@ -171,18 +171,18 @@
     }
     .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .sheet-table-wrap { overflow-x: auto; border: 1px solid #333; border-radius: 8px; }
-    table.task-sheet { width: 100%; border-collapse: collapse; min-width: 720px; background: #161616; }
-    table.task-sheet th, table.task-sheet td { border: 1px solid #2d2d2d; padding: 6px 8px; font-size: 0.84rem; }
+    table.task-sheet { width: 100%; border-collapse: collapse; min-width: 960px; background: #161616; }
+    table.task-sheet th, table.task-sheet td { border: 1px solid #2d2d2d; padding: 6px 8px; font-size: 0.82rem; }
     table.task-sheet th { background: #232323; color: #e5e7eb; text-align: left; font-weight: 600; }
     table.task-sheet input, table.task-sheet select {
       width: 100%;
       min-width: 0;
-      padding: 5px 7px;
+      padding: 5px 6px;
       border-radius: 4px;
       border: 1px solid transparent;
       background: transparent;
       color: #f5f5f5;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     table.task-sheet input:focus, table.task-sheet select:focus {
       outline: none;
@@ -190,6 +190,17 @@
       background: #242424;
     }
     table.task-sheet select option { background: #1e1e1e; color: #f5f5f5; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-both { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill-partial { background: rgba(251, 191, 36, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .pill-none { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
     .row-del-btn { padding: 4px 8px; font-size: 0.75rem; background: #7f1d1d; }
     .row-del-btn:hover { background: #dc2626; }
 
@@ -295,7 +306,7 @@
       <div class="sheet-toolbar">
         <div>
           <strong style="font-size:0.98rem;">Daily Task Sheet</strong>
-          <span id="sheet-summary" style="margin-left:10px; font-size:0.82rem; color:#9ca3af;">0 done · 0 min</span>
+          <span id="sheet-summary" style="margin-left:10px; font-size:0.82rem; color:#9ca3af;">You: 0/0 · Partner: 0/0 · Both: 0</span>
         </div>
         <div class="sheet-actions">
           <button id="add-task-row-btn" class="success" type="button">+ Add Task</button>
@@ -312,13 +323,15 @@
         <table class="task-sheet">
           <thead>
             <tr>
-              <th style="width:115px;">Date</th>
-              <th style="width:140px;">Room ID</th>
+              <th style="width:108px;">Date</th>
+              <th style="width:128px;">Room ID</th>
               <th>Task</th>
-              <th style="width:120px;">Status</th>
-              <th style="width:85px;">Min</th>
+              <th style="width:138px;">You</th>
+              <th style="width:138px;">Partner</th>
+              <th style="width:162px;">Who Completed</th>
+              <th style="width:74px;">Min</th>
               <th>Notes</th>
-              <th style="width:56px;">Del</th>
+              <th style="width:52px;">Del</th>
             </tr>
           </thead>
           <tbody id="task-sheet-body"></tbody>
@@ -368,7 +381,8 @@
     const CAM_PASSCODE = "2728";
     const ROOM_STORAGE_KEY = "duo_study_fixed_room_id";
     const LOG_STORAGE_KEY = "duo_study_daily_logs";
-    const SHEET_STORAGE_PREFIX = "duo_study_task_sheet_";
+    const SHEET_STORAGE_PREFIX = "duo_study_task_sheet_v2_";
+    const COMPLETION_STATES = ["Completed", "Not Completed"];
 
     let localStream = null;
     let peer = null;
@@ -418,6 +432,21 @@
 
     function sanitizeRoomId(raw) {
       return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+    }
+
+    function normalizeCompletion(val) {
+      const s = String(val || '').trim().toLowerCase();
+      if (s === 'completed' || s === 'done' || s === 'yes' || s === 'true' || s === '1') return 'Completed';
+      return 'Not Completed';
+    }
+
+    function getCompletionSummary(row) {
+      const youDone = normalizeCompletion(row.yourStatus) === 'Completed';
+      const partnerDone = normalizeCompletion(row.partnerStatus) === 'Completed';
+      if (youDone && partnerDone) return { text: 'Both Completed', cls: 'pill-both' };
+      if (youDone && !partnerDone) return { text: 'You Done · Partner Pending', cls: 'pill-partial' };
+      if (!youDone && partnerDone) return { text: 'Partner Done · You Pending', cls: 'pill-partial' };
+      return { text: 'Neither Completed', cls: 'pill-none' };
     }
 
     function getActiveRoomKey() {
@@ -501,11 +530,19 @@
       });
     }
 
-    // --- DAILY TASK EXCEL SHEET ---
+    // --- DAILY TASK EXCEL SHEET (INDIVIDUAL USER RECORDS) ---
     function defaultTaskRows(roomKey) {
       const today = new Date().toISOString().slice(0, 10);
       return [
-        { date: today, roomId: roomKey, task: 'Pomodoro Block 1', status: 'Pending', minutes: 25, notes: '' }
+        {
+          date: today,
+          roomId: roomKey,
+          task: 'Pomodoro Block 1',
+          yourStatus: 'Not Completed',
+          partnerStatus: 'Not Completed',
+          minutes: 25,
+          notes: ''
+        }
       ];
     }
 
@@ -513,7 +550,17 @@
       const key = SHEET_STORAGE_PREFIX + sanitizeRoomId(roomKey || 'default-room');
       try {
         const parsed = JSON.parse(localStorage.getItem(key) || 'null');
-        taskRows = Array.isArray(parsed) && parsed.length ? parsed : defaultTaskRows(roomKey);
+        taskRows = Array.isArray(parsed) && parsed.length
+          ? parsed.map(r => ({
+              date: String(r.date || new Date().toISOString().slice(0, 10)),
+              roomId: String(r.roomId || roomKey),
+              task: String(r.task || ''),
+              yourStatus: normalizeCompletion(r.yourStatus ?? r.status),
+              partnerStatus: normalizeCompletion(r.partnerStatus ?? r.status),
+              minutes: Number(r.minutes) || 0,
+              notes: String(r.notes || '')
+            }))
+          : defaultTaskRows(roomKey);
       } catch {
         taskRows = defaultTaskRows(roomKey);
       }
@@ -528,9 +575,14 @@
     }
 
     function updateSheetSummary() {
-      const doneCount = taskRows.filter(r => r.status === 'Done').length;
-      const totalMin = taskRows.reduce((sum, r) => sum + (Number(r.minutes) || 0), 0);
-      document.getElementById('sheet-summary').textContent = `${doneCount}/${taskRows.length} done · ${totalMin} min`;
+      const total = taskRows.length;
+      const youDone = taskRows.filter(r => normalizeCompletion(r.yourStatus) === 'Completed').length;
+      const partnerDone = taskRows.filter(r => normalizeCompletion(r.partnerStatus) === 'Completed').length;
+      const bothDone = taskRows.filter(
+        r => normalizeCompletion(r.yourStatus) === 'Completed' && normalizeCompletion(r.partnerStatus) === 'Completed'
+      ).length;
+      document.getElementById('sheet-summary').textContent =
+        `You: ${youDone}/${total} · Partner: ${partnerDone}/${total} · Both Done: ${bothDone}/${total}`;
     }
 
     function renderTaskSheet() {
@@ -538,6 +590,8 @@
       tbody.innerHTML = '';
 
       taskRows.forEach((row, idx) => {
+        row.yourStatus = normalizeCompletion(row.yourStatus);
+        row.partnerStatus = normalizeCompletion(row.partnerStatus);
         const tr = document.createElement('tr');
 
         const makeInput = (field, type = 'text') => {
@@ -554,20 +608,33 @@
           return td;
         };
 
-        const statusTd = document.createElement('td');
-        const sel = document.createElement('select');
-        ['Pending', 'In Progress', 'Done'].forEach(optVal => {
-          const opt = document.createElement('option');
-          opt.value = optVal;
-          opt.textContent = optVal;
-          if (row.status === optVal) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.addEventListener('change', () => {
-          taskRows[idx].status = sel.value;
-          saveTaskSheet();
-        });
-        statusTd.appendChild(sel);
+        const summary = getCompletionSummary(row);
+        const summaryTd = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = `status-pill ${summary.cls}`;
+        pill.textContent = summary.text;
+        summaryTd.appendChild(pill);
+
+        const makeCompletionSelect = (field) => {
+          const td = document.createElement('td');
+          const sel = document.createElement('select');
+          COMPLETION_STATES.forEach(optVal => {
+            const opt = document.createElement('option');
+            opt.value = optVal;
+            opt.textContent = optVal;
+            if (row[field] === optVal) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', () => {
+            taskRows[idx][field] = sel.value;
+            saveTaskSheet();
+            const nextSummary = getCompletionSummary(taskRows[idx]);
+            pill.className = `status-pill ${nextSummary.cls}`;
+            pill.textContent = nextSummary.text;
+          });
+          td.appendChild(sel);
+          return td;
+        };
 
         const delTd = document.createElement('td');
         const delBtn = document.createElement('button');
@@ -585,7 +652,9 @@
         tr.appendChild(makeInput('date'));
         tr.appendChild(makeInput('roomId'));
         tr.appendChild(makeInput('task'));
-        tr.appendChild(statusTd);
+        tr.appendChild(makeCompletionSelect('yourStatus'));
+        tr.appendChild(makeCompletionSelect('partnerStatus'));
+        tr.appendChild(summaryTd);
         tr.appendChild(makeInput('minutes', 'number'));
         tr.appendChild(makeInput('notes'));
         tr.appendChild(delTd);
@@ -601,7 +670,8 @@
         date: prefill.date || new Date().toISOString().slice(0, 10),
         roomId: prefill.roomId || roomKey,
         task: prefill.task || '',
-        status: prefill.status || 'Pending',
+        yourStatus: normalizeCompletion(prefill.yourStatus),
+        partnerStatus: normalizeCompletion(prefill.partnerStatus),
         minutes: Number(prefill.minutes) || 25,
         notes: prefill.notes || ''
       });
@@ -617,17 +687,35 @@
       const elapsed = Math.max(1, 25 - (m || 0) - ((s || 0) > 30 ? 1 : 0));
       addTaskRow({
         task: lastChatNote || 'Study Session',
-        status: 'Done',
+        yourStatus: 'Completed',
+        partnerStatus: 'Not Completed',
         minutes: elapsed,
         notes: `Timer left: ${timerText}`
       });
-      statusText.textContent = "Logged timer task into Daily Task Sheet.";
+      statusText.textContent = "Logged timer task with your status as Completed.";
     });
 
+    function buildExportRows() {
+      return taskRows.map(r => {
+        const youStatus = normalizeCompletion(r.yourStatus);
+        const partnerStatus = normalizeCompletion(r.partnerStatus);
+        return {
+          Date: r.date,
+          Room_ID: r.roomId,
+          Task: r.task,
+          Your_Status: youStatus,
+          Partner_Status: partnerStatus,
+          Who_Completed: getCompletionSummary({ yourStatus, partnerStatus }).text,
+          Minutes: Number(r.minutes) || 0,
+          Notes: r.notes
+        };
+      });
+    }
+
     document.getElementById('copy-sheet-tsv-btn').addEventListener('click', () => {
-      const header = ['Date', 'Room_ID', 'Task', 'Status', 'Minutes', 'Notes'].join('\t');
-      const lines = taskRows.map(r => [r.date, r.roomId, r.task, r.status, r.minutes, r.notes].join('\t'));
-      const tsv = [header, ...lines].join('\n');
+      const rows = buildExportRows();
+      const headers = ['Date', 'Room_ID', 'Task', 'Your_Status', 'Partner_Status', 'Who_Completed', 'Minutes', 'Notes'];
+      const tsv = [headers.join('\t'), ...rows.map(r => headers.map(h => r[h]).join('\t'))].join('\n');
       navigator.clipboard.writeText(tsv).then(() => {
         statusText.textContent = "Copied Daily Task Sheet (TSV) — paste straight into Excel.";
       }).catch(() => alert(tsv));
@@ -647,14 +735,7 @@
     document.getElementById('export-xlsx-btn').addEventListener('click', async () => {
       const roomKey = sanitizeRoomId(getActiveRoomKey());
       const dateStr = new Date().toISOString().slice(0, 10);
-      const rows = taskRows.map(r => ({
-        Date: r.date,
-        Room_ID: r.roomId,
-        Task: r.task,
-        Status: r.status,
-        Minutes: Number(r.minutes) || 0,
-        Notes: r.notes
-      }));
+      const rows = buildExportRows();
 
       if (await ensureXlsxLib()) {
         const ws = window.XLSX.utils.json_to_sheet(rows);
@@ -665,7 +746,7 @@
         return;
       }
 
-      const headers = ['Date', 'Room_ID', 'Task', 'Status', 'Minutes', 'Notes'];
+      const headers = ['Date', 'Room_ID', 'Task', 'Your_Status', 'Partner_Status', 'Who_Completed', 'Minutes', 'Notes'];
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = [headers.join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -685,14 +766,18 @@
       if (!file) return;
 
       const normalizeRows = (rawRows) => rawRows
-        .map(r => ({
-          date: String(r.Date ?? r.date ?? new Date().toISOString().slice(0, 10)),
-          roomId: String(r.Room_ID ?? r.roomId ?? getActiveRoomKey()),
-          task: String(r.Task ?? r.task ?? ''),
-          status: ['Pending', 'In Progress', 'Done'].includes(r.Status ?? r.status) ? (r.Status ?? r.status) : 'Pending',
-          minutes: Number(r.Minutes ?? r.minutes ?? 0) || 0,
-          notes: String(r.Notes ?? r.notes ?? '')
-        }))
+        .map(r => {
+          const fallbackStatus = r.Status ?? r.status ?? 'Not Completed';
+          return {
+            date: String(r.Date ?? r.date ?? new Date().toISOString().slice(0, 10)),
+            roomId: String(r.Room_ID ?? r.roomId ?? getActiveRoomKey()),
+            task: String(r.Task ?? r.task ?? ''),
+            yourStatus: normalizeCompletion(r.Your_Status ?? r.yourStatus ?? fallbackStatus),
+            partnerStatus: normalizeCompletion(r.Partner_Status ?? r.partnerStatus ?? fallbackStatus),
+            minutes: Number(r.Minutes ?? r.minutes ?? 0) || 0,
+            notes: String(r.Notes ?? r.notes ?? '')
+          };
+        })
         .filter(r => r.task || r.notes || r.minutes);
 
       if (/\.xlsx?$/i.test(file.name) && await ensureXlsxLib()) {
@@ -1110,7 +1195,8 @@
             date: String(r.date || '').slice(0, 20),
             roomId: String(r.roomId || '').slice(0, 48),
             task: String(r.task || '').slice(0, 200),
-            status: ['Pending', 'In Progress', 'Done'].includes(r.status) ? r.status : 'Pending',
+            yourStatus: normalizeCompletion(r.partnerStatus ?? r.yourStatus),
+            partnerStatus: normalizeCompletion(r.yourStatus ?? r.partnerStatus),
             minutes: Number(r.minutes) || 0,
             notes: String(r.notes || '').slice(0, 300)
           }));
