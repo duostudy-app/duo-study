@@ -20,7 +20,6 @@
 
     .status-bar { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 0.9rem; color: #fbbf24; margin-bottom: 15px; text-align: center; font-weight: 500; }
 
-    /* Small 3-state partner status light */
     .partner-indicator {
       display: inline-flex;
       align-items: center;
@@ -40,16 +39,9 @@
       background: #ef4444;
       box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
     }
-    .status-light.green {
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
-    }
-    .status-light.yellow {
-      background: #facc15;
-      box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
-    }
+    .status-light.green { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.85); }
+    .status-light.yellow { background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.85); }
 
-    /* Small circular camera bubbles: fixed bottom-right, hidden until unlocked & toggled */
     .video-grid {
       position: fixed;
       right: 16px;
@@ -64,11 +56,7 @@
       pointer-events: none;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .video-grid.revealed {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .video-grid.revealed { transform: translateY(0); opacity: 1; pointer-events: auto; }
     .video-box {
       position: relative;
       background: #000;
@@ -110,7 +98,6 @@
       white-space: nowrap;
     }
 
-    /* Very small bottom-right passcode/cam trigger */
     .cam-dock-toggle {
       position: fixed;
       right: 16px;
@@ -131,9 +118,11 @@
     .cam-dock-toggle.unlocked { border-color: #10b981; color: #34d399; }
 
     .bottom-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #1e1e1e; padding: 12px 20px; border-radius: 10px; margin-bottom: 14px; width: 100%; max-width: 1080px; }
-    .timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; margin: 0 6px; color: #10b981; }
+    .timer-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #151515; border: 1px solid #2c2c2c; border-radius: 8px; padding: 6px 12px; }
+    .timer-slot { display: inline-flex; align-items: baseline; gap: 6px; font-size: 0.82rem; color: #9ca3af; }
+    .timer { font-size: 1.25rem; font-weight: bold; font-variant-numeric: tabular-nums; color: #10b981; }
+    .partner-timer { font-size: 1.15rem; font-weight: bold; font-variant-numeric: tabular-nums; color: #38bdf8; }
 
-    /* Focus toggle switch */
     .focus-toggle {
       display: inline-flex;
       align-items: center;
@@ -167,7 +156,6 @@
     .focus-toggle input:checked + .focus-switch { background: #10b981; }
     .focus-toggle input:checked + .focus-switch::after { transform: translateX(20px); }
 
-    /* Live 24-Hour Dual Study Tracker */
     .study-tracker-card {
       width: 100%;
       max-width: 1080px;
@@ -177,49 +165,16 @@
       padding: 14px 16px;
       margin-bottom: 16px;
     }
-    .study-tracker-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .study-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.84rem;
-    }
-    .stat-chip {
-      background: #161616;
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-variant-numeric: tabular-nums;
-    }
+    .study-tracker-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .study-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; }
+    .stat-chip { background: #161616; border: 1px solid #333; border-radius: 8px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
     .stat-chip.you { border-color: rgba(16, 185, 129, 0.5); color: #34d399; }
     .stat-chip.partner { border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; }
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.78rem;
-      color: #9ca3af;
-      margin-bottom: 8px;
-    }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: #9ca3af; margin-bottom: 8px; }
     .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    #study-chart-canvas {
-      width: 100%;
-      height: 230px;
-      display: block;
-      background: #151515;
-      border: 1px solid #2c2c2c;
-      border-radius: 8px;
-    }
+    #study-chart-canvas { width: 100%; height: 230px; display: block; background: #151515; border: 1px solid #2c2c2c; border-radius: 8px; }
 
-    /* Live Chat Drawer */
     .chat-drawer {
       display: none;
       width: 100%;
@@ -232,29 +187,14 @@
     }
     .chat-drawer.open { display: flex; flex-direction: column; gap: 10px; }
     .chat-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #d1d5db; font-weight: 600; }
-    .chat-messages {
-      max-height: 230px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
-    }
-    .chat-msg {
-      padding: 8px 12px;
-      border-radius: 10px;
-      max-width: 80%;
-      font-size: 0.9rem;
-      line-height: 1.35;
-      word-break: break-word;
-    }
+    .chat-messages { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .chat-msg { padding: 8px 12px; border-radius: 10px; max-width: 80%; font-size: 0.9rem; line-height: 1.35; word-break: break-word; }
     .chat-msg.self { align-self: flex-end; background: rgba(37, 99, 235, 0.28); border: 1px solid rgba(59, 130, 246, 0.45); }
     .chat-msg.peer { align-self: flex-start; background: #2a2a2a; border: 1px solid #374151; }
     .chat-meta { font-size: 0.68rem; color: #9ca3af; margin-top: 3px; }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; min-width: 0; }
 
-    /* Unified Media Switcher Dock */
     .media-dock { display: flex; flex-wrap: wrap; gap: 12px; background: #1e1e1e; padding: 10px 18px; border-radius: 50px; border: 1px solid #2e2e2e; margin-bottom: 15px; justify-content: center; }
     .dock-btn { background: transparent; color: #9ca3af; padding: 8px 18px; border-radius: 40px; font-size: 0.95rem; border: 1px solid transparent; }
     .dock-btn:hover { background: #2a2a2a; color: #fff; }
@@ -263,56 +203,20 @@
     .dock-btn.active-chat { background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: #10b981; }
     .dock-btn.active-sheet { background: rgba(234, 179, 8, 0.15); color: #facc15; border-color: #facc15; }
 
-    /* Shared Media Section */
     .media-section { width: 100%; max-width: 1080px; display: none; flex-direction: column; align-items: center; }
     .media-section.open { display: flex; }
 
-    /* Daily Task Excel Sheet */
-    .sheet-card {
-      width: 100%;
-      background: #1e1e1e;
-      border: 1px solid #2e2e2e;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .sheet-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .sheet-card { width: 100%; background: #1e1e1e; border: 1px solid #2e2e2e; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .sheet-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .sheet-table-wrap { overflow-x: auto; border: 1px solid #333; border-radius: 8px; }
     table.task-sheet { width: 100%; border-collapse: collapse; min-width: 960px; background: #161616; }
     table.task-sheet th, table.task-sheet td { border: 1px solid #2d2d2d; padding: 6px 8px; font-size: 0.82rem; }
     table.task-sheet th { background: #232323; color: #e5e7eb; text-align: left; font-weight: 600; }
-    table.task-sheet input, table.task-sheet select {
-      width: 100%;
-      min-width: 0;
-      padding: 5px 6px;
-      border-radius: 4px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #f5f5f5;
-      font-size: 0.82rem;
-    }
-    table.task-sheet input:focus, table.task-sheet select:focus {
-      outline: none;
-      border-color: #3b82f6;
-      background: #242424;
-    }
+    table.task-sheet input, table.task-sheet select { width: 100%; min-width: 0; padding: 5px 6px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #f5f5f5; font-size: 0.82rem; }
+    table.task-sheet input:focus, table.task-sheet select:focus { outline: none; border-color: #3b82f6; background: #242424; }
     table.task-sheet select option { background: #1e1e1e; color: #f5f5f5; }
-    .status-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .status-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
     .pill-both { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill-partial { background: rgba(251, 191, 36, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); }
     .pill-none { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
@@ -341,11 +245,11 @@
   <h1>1-on-1 Live Study Room</h1>
 
   <div class="controls-top">
-    <span>Room ID: <strong id="my-id">Connecting...</strong></span>
+    <span>Peer ID: <strong id="my-id">Connecting...</strong></span>
     <input type="text" id="room-id-input" placeholder="Fixed Room ID (e.g. study-2728)" />
     <button class="secondary" id="set-room-btn" type="button">Use Room ID</button>
     <button class="secondary" id="copy-btn" type="button">Copy Invite Link</button>
-    <input type="text" id="peer-id-input" placeholder="Partner's Room ID (optional)" />
+    <input type="text" id="peer-id-input" placeholder="Partner Peer ID (auto-saved)" />
     <button id="join-btn" type="button">Join Partner</button>
   </div>
 
@@ -376,7 +280,12 @@
     <button id="mic-btn" class="secondary" style="display:none;">Mute Mic</button>
     <button id="cam-btn" class="secondary" style="display:none;">Turn Off Cam</button>
     <button id="lock-media-btn" class="danger" style="display:none;">Lock Cam & Mic</button>
-    <span class="timer" id="timer-display">25:00</span>
+
+    <div class="timer-group" aria-label="Shared Real-Time Timers">
+      <span class="timer-slot">You <strong class="timer" id="timer-display">25:00</strong></span>
+      <span class="timer-slot">Partner <strong class="partner-timer" id="partner-timer-display">--:--</strong></span>
+    </div>
+
     <label class="focus-toggle" title="Toggle ON to start focus timer, OFF to switch off timer">
       <input type="checkbox" id="focus-toggle-input" />
       <span class="focus-switch"></span>
@@ -387,7 +296,6 @@
     <button id="download-csv-btn" class="secondary" type="button">Export CSV</button>
   </div>
 
-  <!-- Live 24-Hour Dual Study Time Tracker -->
   <section class="study-tracker-card" aria-label="24-Hour Study Time Log">
     <div class="study-tracker-header">
       <strong>24-Hour Study Time Log (Cumulative)</strong>
@@ -404,7 +312,6 @@
     <canvas id="study-chart-canvas" width="1040" height="230"></canvas>
   </section>
 
-  <!-- Unified Media, Sheet & Chat Dock -->
   <div class="media-dock">
     <button class="dock-btn" id="open-yt-tab" title="Watch & Search YouTube Together">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -429,7 +336,6 @@
     </button>
   </div>
 
-  <!-- LIVE CHAT DRAWER -->
   <aside class="chat-drawer" id="chat-drawer" aria-label="Study Chat">
     <div class="chat-header">
       <span>Live Study Chat</span>
@@ -442,7 +348,6 @@
     </form>
   </aside>
 
-  <!-- DAILY TASK EXCEL SHEET SECTION -->
   <div class="media-section" id="sheet-section">
     <div class="sheet-card">
       <div class="sheet-toolbar">
@@ -482,22 +387,16 @@
     </div>
   </div>
 
-  <!-- YOUTUBE INTERFACE -->
   <div class="media-section" id="yt-section">
     <div class="media-panel-bar">
       <input type="text" id="yt-query-input" placeholder="Search YouTube or paste a video link..." style="flex: 1;" />
       <button id="search-yt-btn" style="background:#ef4444;">Search / Play</button>
       <button id="sync-yt-btn" class="secondary" style="display:none;">Sync Time</button>
     </div>
-
-    <div class="player-wrapper" id="yt-wrapper">
-      <div id="yt-player"></div>
-    </div>
-
+    <div class="player-wrapper" id="yt-wrapper"><div id="yt-player"></div></div>
     <div class="search-results" id="search-results"></div>
   </div>
 
-  <!-- TELEGRAM INTERFACE -->
   <div class="media-section" id="tg-section">
     <div class="media-panel-bar">
       <input type="file" id="tg-file-input" accept="video/*" style="display:none;" />
@@ -507,22 +406,19 @@
       <button id="sync-tg-btn" class="secondary" style="display:none;">Sync Time</button>
     </div>
     <p class="tg-hint">Public t.me links embed directly below (hit Play together). For automatic timestamp sync on large/private videos, both load the downloaded file.</p>
-
-    <div class="tg-embed-wrapper" id="tg-embed-wrapper">
-      <iframe id="tg-embed-frame" scrolling="yes" allowfullscreen></iframe>
-    </div>
-
-    <div class="player-wrapper" id="tg-wrapper">
-      <video id="tg-video-player" controls playsinline></video>
-    </div>
+    <div class="tg-embed-wrapper" id="tg-embed-wrapper"><iframe id="tg-embed-frame" scrolling="yes" allowfullscreen></iframe></div>
+    <div class="player-wrapper" id="tg-wrapper"><video id="tg-video-player" controls playsinline></video></div>
   </div>
 
   <script>
     const CAM_PASSCODE = "2728";
     const ROOM_STORAGE_KEY = "duo_study_fixed_room_id";
+    const PARTNER_STORAGE_KEY = "duo_study_saved_partner_id";
     const LOG_STORAGE_KEY = "duo_study_daily_logs";
-    const SHEET_STORAGE_PREFIX = "duo_study_task_sheet_v2_";
-    const STUDY_LOG_PREFIX = "duo_study_24h_v1_";
+    const PERSIST_ROOT = "duo_study_permanent_v1";
+    const SHEET_STORAGE_PREFIX = `${PERSIST_ROOT}_task_sheet_`;
+    const STUDY_LOG_PREFIX = `${PERSIST_ROOT}_24h_`;
+    const TIMER_STORAGE_PREFIX = `${PERSIST_ROOT}_timer_`;
     const COMPLETION_STATES = ["Completed", "Not Completed"];
 
     let localStream = null;
@@ -532,6 +428,8 @@
     let activeCall = null;
     let dataConn = null;
     let partnerIdCache = null;
+    let currentRoomBase = "default-room";
+    let currentRole = "host";
     let hasRealMedia = false;
     let partnerJoined = false;
     let partnerPomodoroRunning = false;
@@ -549,9 +447,10 @@
     let lastChatNote = "";
     let taskRows = [];
 
-    let timeLeft = 25 * 60;
-    let timerInterval = null;
-    let lastTickMs = null;
+    const DEFAULT_BLOCK_MS = 25 * 60 * 1000;
+    let myTimer = { running: false, endsAt: null, remainingMs: DEFAULT_BLOCK_MS, seq: 0 };
+    let partnerTimer = { running: false, endsAt: null, remainingMs: DEFAULT_BLOCK_MS, seq: 0 };
+    let lastStudyLogMs = null;
     let myBuckets = new Array(24).fill(0);
     let partnerBuckets = new Array(24).fill(0);
     let partnerTotalSeconds = 0;
@@ -564,6 +463,7 @@
     const camDockToggle = document.getElementById('cam-dock-toggle');
     const lockMediaBtn = document.getElementById('lock-media-btn');
     const roomIdInput = document.getElementById('room-id-input');
+    const peerIdInput = document.getElementById('peer-id-input');
 
     const focusToggleInput = document.getElementById('focus-toggle-input');
     const focusToggleLabel = document.getElementById('focus-toggle-label');
@@ -589,6 +489,186 @@
       ]
     };
 
+    function sanitizeRoomId(raw) {
+      return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+    }
+
+    function getCanonicalRoomKey() {
+      const inputVal = sanitizeRoomId(roomIdInput.value);
+      if (inputVal) return inputVal;
+      if (currentRoomBase && currentRoomBase !== 'default-room') return currentRoomBase;
+      return 'default-room';
+    }
+
+    // --- INDEXEDDB PERMANENT STORE ---
+    function openIdb() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(`${PERSIST_ROOT}_db`, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function idbSet(key, value) {
+      const db = await openIdb();
+      if (!db) return;
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(value, key);
+    }
+
+    async function idbGet(key) {
+      const db = await openIdb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    // --- REAL-TIME EPOCH-ANCHORED DUAL TIMER ---
+    function getEffectiveRemainingMs(state) {
+      if (state.running && state.endsAt) {
+        return Math.max(0, state.endsAt - Date.now());
+      }
+      return Math.max(0, Number(state.remainingMs) || 0);
+    }
+
+    function formatMs(ms) {
+      const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function saveTimerState() {
+      const key = TIMER_STORAGE_PREFIX + sanitizeRoomId(getCanonicalRoomKey());
+      const payload = { ...myTimer, savedAt: Date.now() };
+      localStorage.setItem(key, JSON.stringify(payload));
+      idbSet(key, payload);
+    }
+
+    function loadTimerState() {
+      const key = TIMER_STORAGE_PREFIX + sanitizeRoomId(getCanonicalRoomKey());
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        if (parsed && typeof parsed === 'object') {
+          myTimer = {
+            running: Boolean(parsed.running),
+            endsAt: parsed.endsAt ? Number(parsed.endsAt) : null,
+            remainingMs: Number(parsed.remainingMs) || DEFAULT_BLOCK_MS,
+            seq: Number(parsed.seq) || 0
+          };
+          if (myTimer.running && getEffectiveRemainingMs(myTimer) <= 0) {
+            myTimer = { running: false, endsAt: null, remainingMs: 0, seq: myTimer.seq + 1 };
+          }
+        }
+      } catch {}
+      focusToggleInput.checked = myTimer.running;
+      focusToggleLabel.textContent = myTimer.running ? 'Focus On' : 'Focus Off';
+    }
+
+    function sendTimerSync() {
+      if (!dataConn || !dataConn.open) return;
+      dataConn.send({
+        type: 'timer-sync',
+        running: myTimer.running,
+        endsAt: myTimer.endsAt,
+        remainingMs: getEffectiveRemainingMs(myTimer),
+        seq: myTimer.seq,
+        sentAt: Date.now()
+      });
+    }
+
+    function broadcastStudyState() {
+      sendTimerSync();
+      if (dataConn && dataConn.open) {
+        dataConn.send({
+          type: 'study-log-sync',
+          buckets: myBuckets,
+          totalSeconds: myBuckets.reduce((a, b) => a + b, 0)
+        });
+      }
+    }
+
+    function setFocusTimerRunning(shouldRun) {
+      if (shouldRun) {
+        const rem = getEffectiveRemainingMs(myTimer) || DEFAULT_BLOCK_MS;
+        myTimer = {
+          running: true,
+          endsAt: Date.now() + rem,
+          remainingMs: rem,
+          seq: myTimer.seq + 1
+        };
+        lastStudyLogMs = Date.now();
+        focusToggleInput.checked = true;
+        focusToggleLabel.textContent = 'Focus On';
+      } else {
+        const rem = getEffectiveRemainingMs(myTimer);
+        myTimer = {
+          running: false,
+          endsAt: null,
+          remainingMs: rem,
+          seq: myTimer.seq + 1
+        };
+        lastStudyLogMs = null;
+        focusToggleInput.checked = false;
+        focusToggleLabel.textContent = 'Focus Off';
+        saveMyStudyBuckets();
+      }
+      saveTimerState();
+      renderDualTimers();
+      updatePartnerIndicator();
+      broadcastStudyState();
+    }
+
+    focusToggleInput.addEventListener('change', () => setFocusTimerRunning(focusToggleInput.checked));
+
+    function renderDualTimers() {
+      const myRem = getEffectiveRemainingMs(myTimer);
+      document.getElementById('timer-display').textContent = formatMs(myRem);
+
+      const pEl = document.getElementById('partner-timer-display');
+      if (partnerJoined) {
+        const pRem = getEffectiveRemainingMs(partnerTimer);
+        pEl.textContent = `${formatMs(pRem)} ${partnerTimer.running ? '▶' : '⏸'}`;
+        partnerTimerText = formatMs(pRem);
+      } else {
+        pEl.textContent = '--:--';
+        partnerTimerText = '';
+      }
+
+      if (myTimer.running && myRem <= 0) {
+        setFocusTimerRunning(false);
+        alert('Focus session complete! Take a 5-minute break.');
+      }
+    }
+
+    setInterval(() => {
+      if (myTimer.running) {
+        const now = Date.now();
+        const delta = lastStudyLogMs ? Math.max(0, Math.round((now - lastStudyLogMs) / 1000)) : 0;
+        lastStudyLogMs = now;
+        if (delta > 0) {
+          recordStudiedSeconds(delta);
+          drawStudyChart();
+        }
+      }
+      renderDualTimers();
+    }, 250);
+
+    setInterval(() => {
+      if (dataConn && dataConn.open) {
+        broadcastStudyState();
+      }
+    }, 5000);
+
     function updatePartnerIndicator() {
       partnerLight.classList.remove('green', 'yellow');
       if (!partnerJoined) {
@@ -603,30 +683,6 @@
           : 'Partner here · Pomodoro on';
       }
       drawStudyChart();
-    }
-
-    function sendTimerState() {
-      if (!dataConn || !dataConn.open) return;
-      dataConn.send({
-        type: 'timer-state',
-        running: Boolean(timerInterval),
-        timeLeft
-      });
-    }
-
-    function broadcastStudyState() {
-      sendTimerState();
-      if (dataConn && dataConn.open) {
-        dataConn.send({
-          type: 'study-log-sync',
-          buckets: myBuckets,
-          totalSeconds: myBuckets.reduce((a, b) => a + b, 0)
-        });
-      }
-    }
-
-    function sanitizeRoomId(raw) {
-      return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
     }
 
     function normalizeCompletion(val) {
@@ -644,21 +700,11 @@
       return { text: 'Neither Completed', cls: 'pill-none' };
     }
 
-    function getActiveRoomKey() {
-      const current = document.getElementById('my-id').textContent.trim();
-      const inputVal = sanitizeRoomId(roomIdInput.value);
-      if (inputVal) return inputVal;
-      if (current && current !== 'Connecting...' && !current.startsWith('Claiming ')) return current;
-      return 'default-room';
-    }
-
     // --- 24-HOUR STUDY LOG & GRAPH ---
-    function todayKey() {
-      return new Date().toISOString().slice(0, 10);
-    }
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
 
     function loadMyStudyBuckets() {
-      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getActiveRoomKey()) + '_' + todayKey();
+      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getCanonicalRoomKey()) + '_' + todayKey();
       try {
         const saved = JSON.parse(localStorage.getItem(key) || 'null');
         myBuckets = Array.isArray(saved) && saved.length === 24
@@ -667,11 +713,20 @@
       } catch {
         myBuckets = new Array(24).fill(0);
       }
+      idbGet(key).then((dbVal) => {
+        if (Array.isArray(dbVal) && dbVal.length === 24) {
+          const merged = myBuckets.map((v, i) => Math.max(v, Number(dbVal[i]) || 0));
+          myBuckets = merged;
+          localStorage.setItem(key, JSON.stringify(myBuckets));
+          drawStudyChart();
+        }
+      });
     }
 
     function saveMyStudyBuckets() {
-      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getActiveRoomKey()) + '_' + todayKey();
+      const key = STUDY_LOG_PREFIX + sanitizeRoomId(getCanonicalRoomKey()) + '_' + todayKey();
       localStorage.setItem(key, JSON.stringify(myBuckets));
+      idbSet(key, myBuckets);
     }
 
     function recordStudiedSeconds(sec) {
@@ -747,16 +802,6 @@
           else ctx.lineTo(x, y);
         });
         ctx.stroke();
-
-        ctx.fillStyle = color;
-        series.forEach((val, idx) => {
-          if (val <= 0) return;
-          const x = pad.left + ((idx + 1) / 24) * plotW;
-          const y = pad.top + plotH - (val / maxVal) * plotH;
-          ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
       };
 
       drawSeries(youCum, '#10b981');
@@ -764,49 +809,11 @@
 
       const myTotal = myBuckets.reduce((a, b) => a + b, 0);
       const pTotal = partnerJoined ? (partnerTotalSeconds || partnerBuckets.reduce((a, b) => a + b, 0)) : 0;
-      youStudyStat.textContent = `You: ${formatDuration(myTotal)} (${timerInterval ? 'ON' : 'OFF'})`;
+      youStudyStat.textContent = `You: ${formatDuration(myTotal)} (${myTimer.running ? 'ON' : 'OFF'})`;
       partnerStudyStat.textContent = partnerJoined
         ? `Partner: ${formatDuration(pTotal)} (${partnerPomodoroRunning ? 'ON' : 'OFF'})`
         : 'Partner: offline';
     }
-
-    function setFocusTimerRunning(shouldRun) {
-      if (shouldRun && !timerInterval) {
-        lastTickMs = Date.now();
-        focusToggleInput.checked = true;
-        focusToggleLabel.textContent = 'Focus On';
-        broadcastStudyState();
-        timerInterval = setInterval(() => {
-          const now = Date.now();
-          const delta = lastTickMs ? Math.max(1, Math.round((now - lastTickMs) / 1000)) : 1;
-          lastTickMs = now;
-          recordStudiedSeconds(delta);
-
-          if (timeLeft > 0) {
-            timeLeft = Math.max(0, timeLeft - 1);
-            updateTimerDisplay();
-            if (timeLeft % 15 === 0) broadcastStudyState();
-          } else {
-            setFocusTimerRunning(false);
-            alert('Focus session complete! Take a 5-minute break.');
-          }
-          drawStudyChart();
-        }, 1000);
-      } else if (!shouldRun) {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-        lastTickMs = null;
-        focusToggleInput.checked = false;
-        focusToggleLabel.textContent = 'Focus Off';
-        saveMyStudyBuckets();
-        broadcastStudyState();
-        drawStudyChart();
-      }
-    }
-
-    focusToggleInput.addEventListener('change', () => setFocusTimerRunning(focusToggleInput.checked));
 
     // --- CAMERA LOCK & DOCK ---
     function syncCamVisibility() {
@@ -848,9 +855,7 @@
     }
 
     function stopRealMedia() {
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-      }
+      if (localStream) localStream.getTracks().forEach(track => track.stop());
       hasRealMedia = false;
       localStream = createDummyStream();
       const localVideo = document.getElementById('local-video');
@@ -863,7 +868,6 @@
     }
 
     camDockToggle.addEventListener('click', () => unlockMediaWithPasscode());
-
     lockMediaBtn.addEventListener('click', () => {
       stopRealMedia();
       mediaUnlocked = false;
@@ -882,48 +886,85 @@
       });
     }
 
-    // --- DAILY TASK EXCEL SHEET ---
+    // --- PERMANENT DAILY TASK SHEET (MERGE BY ID) ---
+    function makeTaskId() {
+      return (crypto && crypto.randomUUID) ? crypto.randomUUID() : `task_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function normalizeTaskRow(r, roomKey) {
+      return {
+        id: String(r.id || makeTaskId()),
+        date: String(r.date || todayKey()),
+        roomId: String(r.roomId || roomKey),
+        task: String(r.task || ''),
+        yourStatus: normalizeCompletion(r.yourStatus ?? r.status),
+        partnerStatus: normalizeCompletion(r.partnerStatus ?? r.status),
+        minutes: Number(r.minutes) || 0,
+        notes: String(r.notes || ''),
+        updatedAt: Number(r.updatedAt) || Date.now()
+      };
+    }
+
     function defaultTaskRows(roomKey) {
-      const today = new Date().toISOString().slice(0, 10);
-      return [
-        {
-          date: today,
-          roomId: roomKey,
-          task: 'Pomodoro Block 1',
-          yourStatus: 'Not Completed',
-          partnerStatus: 'Not Completed',
-          minutes: 25,
-          notes: ''
+      return [normalizeTaskRow({
+        date: todayKey(),
+        roomId: roomKey,
+        task: 'Pomodoro Block 1',
+        yourStatus: 'Not Completed',
+        partnerStatus: 'Not Completed',
+        minutes: 25,
+        notes: '',
+        updatedAt: 0
+      }, roomKey)];
+    }
+
+    function mergeTaskRows(localList, incomingList, roomKey) {
+      const map = new Map();
+      for (const r of localList) {
+        const nr = normalizeTaskRow(r, roomKey);
+        map.set(nr.id, nr);
+      }
+      for (const r of incomingList) {
+        const nr = normalizeTaskRow(r, roomKey);
+        const prev = map.get(nr.id);
+        if (!prev || nr.updatedAt >= prev.updatedAt) {
+          map.set(nr.id, { ...prev, ...nr });
         }
-      ];
+      }
+      return Array.from(map.values());
     }
 
     function loadTaskSheetForRoom(roomKey) {
-      const key = SHEET_STORAGE_PREFIX + sanitizeRoomId(roomKey || 'default-room');
+      const cleanRoom = sanitizeRoomId(roomKey || 'default-room');
+      const key = SHEET_STORAGE_PREFIX + cleanRoom;
       try {
         const parsed = JSON.parse(localStorage.getItem(key) || 'null');
         taskRows = Array.isArray(parsed) && parsed.length
-          ? parsed.map(r => ({
-              date: String(r.date || new Date().toISOString().slice(0, 10)),
-              roomId: String(r.roomId || roomKey),
-              task: String(r.task || ''),
-              yourStatus: normalizeCompletion(r.yourStatus ?? r.status),
-              partnerStatus: normalizeCompletion(r.partnerStatus ?? r.status),
-              minutes: Number(r.minutes) || 0,
-              notes: String(r.notes || '')
-            }))
-          : defaultTaskRows(roomKey);
+          ? parsed.map(r => normalizeTaskRow(r, cleanRoom))
+          : defaultTaskRows(cleanRoom);
       } catch {
-        taskRows = defaultTaskRows(roomKey);
+        taskRows = defaultTaskRows(cleanRoom);
       }
       renderTaskSheet();
+
+      idbGet(key).then((dbRows) => {
+        if (Array.isArray(dbRows) && dbRows.length) {
+          taskRows = mergeTaskRows(taskRows, dbRows, cleanRoom);
+          localStorage.setItem(key, JSON.stringify(taskRows));
+          renderTaskSheet();
+        }
+      });
     }
 
-    function saveTaskSheet() {
-      const roomKey = getActiveRoomKey();
-      const key = SHEET_STORAGE_PREFIX + sanitizeRoomId(roomKey);
+    function saveTaskSheet(broadcast = false) {
+      const roomKey = sanitizeRoomId(getCanonicalRoomKey());
+      const key = SHEET_STORAGE_PREFIX + roomKey;
       localStorage.setItem(key, JSON.stringify(taskRows));
+      idbSet(key, taskRows);
       updateSheetSummary();
+      if (broadcast && dataConn && dataConn.open) {
+        dataConn.send({ type: 'sheet-sync', rows: taskRows.slice(0, 200) });
+      }
     }
 
     function updateSheetSummary() {
@@ -954,7 +995,8 @@
           if (type === 'number') inp.min = '0';
           inp.addEventListener('input', () => {
             taskRows[idx][field] = type === 'number' ? Number(inp.value) || 0 : inp.value;
-            saveTaskSheet();
+            taskRows[idx].updatedAt = Date.now();
+            saveTaskSheet(true);
           });
           td.appendChild(inp);
           return td;
@@ -979,7 +1021,8 @@
           });
           sel.addEventListener('change', () => {
             taskRows[idx][field] = sel.value;
-            saveTaskSheet();
+            taskRows[idx].updatedAt = Date.now();
+            saveTaskSheet(true);
             const nextSummary = getCompletionSummary(taskRows[idx]);
             pill.className = `status-pill ${nextSummary.cls}`;
             pill.textContent = nextSummary.text;
@@ -995,8 +1038,8 @@
         delBtn.textContent = '×';
         delBtn.addEventListener('click', () => {
           taskRows.splice(idx, 1);
-          if (!taskRows.length) taskRows = defaultTaskRows(getActiveRoomKey());
-          saveTaskSheet();
+          if (!taskRows.length) taskRows = defaultTaskRows(getCanonicalRoomKey());
+          saveTaskSheet(true);
           renderTaskSheet();
         });
         delTd.appendChild(delBtn);
@@ -1017,17 +1060,9 @@
     }
 
     function addTaskRow(prefill = {}) {
-      const roomKey = getActiveRoomKey();
-      taskRows.push({
-        date: prefill.date || new Date().toISOString().slice(0, 10),
-        roomId: prefill.roomId || roomKey,
-        task: prefill.task || '',
-        yourStatus: normalizeCompletion(prefill.yourStatus),
-        partnerStatus: normalizeCompletion(prefill.partnerStatus),
-        minutes: Number(prefill.minutes) || 25,
-        notes: prefill.notes || ''
-      });
-      saveTaskSheet();
+      const roomKey = getCanonicalRoomKey();
+      taskRows.push(normalizeTaskRow({ ...prefill, roomId: prefill.roomId || roomKey, updatedAt: Date.now() }, roomKey));
+      saveTaskSheet(true);
       renderTaskSheet();
     }
 
@@ -1085,19 +1120,15 @@
     }
 
     document.getElementById('export-xlsx-btn').addEventListener('click', async () => {
-      const roomKey = sanitizeRoomId(getActiveRoomKey());
-      const dateStr = todayKey();
+      const roomKey = sanitizeRoomId(getCanonicalRoomKey());
       const rows = buildExportRows();
-
       if (await ensureXlsxLib()) {
         const ws = window.XLSX.utils.json_to_sheet(rows);
         const wb = window.XLSX.utils.book_new();
         window.XLSX.utils.book_append_sheet(wb, ws, 'DailyTasks');
-        window.XLSX.writeFile(wb, `daily-tasks-${roomKey}-${dateStr}.xlsx`);
-        statusText.textContent = 'Exported Excel (.xlsx) task sheet.';
+        window.XLSX.writeFile(wb, `daily-tasks-${roomKey}-${todayKey()}.xlsx`);
         return;
       }
-
       const headers = ['Date', 'Room_ID', 'Task', 'Your_Status', 'Partner_Status', 'Who_Completed', 'Minutes', 'Notes'];
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = [headers.join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\n');
@@ -1105,44 +1136,42 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `daily-tasks-${roomKey}-${dateStr}.csv`;
+      a.download = `daily-tasks-${roomKey}-${todayKey()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
     const sheetFileInput = document.getElementById('sheet-file-input');
     document.getElementById('import-sheet-btn').addEventListener('click', () => sheetFileInput.click());
-
     sheetFileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
+      const roomKey = getCanonicalRoomKey();
       const normalizeRows = (rawRows) => rawRows
         .map(r => {
           const fallbackStatus = r.Status ?? r.status ?? 'Not Completed';
-          return {
-            date: String(r.Date ?? r.date ?? todayKey()),
-            roomId: String(r.Room_ID ?? r.roomId ?? getActiveRoomKey()),
-            task: String(r.Task ?? r.task ?? ''),
-            yourStatus: normalizeCompletion(r.Your_Status ?? r.yourStatus ?? fallbackStatus),
-            partnerStatus: normalizeCompletion(r.Partner_Status ?? r.partnerStatus ?? fallbackStatus),
+          return normalizeTaskRow({
+            date: r.Date ?? r.date ?? todayKey(),
+            roomId: r.Room_ID ?? r.roomId ?? roomKey,
+            task: r.Task ?? r.task ?? '',
+            yourStatus: r.Your_Status ?? r.yourStatus ?? fallbackStatus,
+            partnerStatus: r.Partner_Status ?? r.partnerStatus ?? fallbackStatus,
             minutes: Number(r.Minutes ?? r.minutes ?? 0) || 0,
-            notes: String(r.Notes ?? r.notes ?? '')
-          };
+            notes: r.Notes ?? r.notes ?? '',
+            updatedAt: Date.now()
+          }, roomKey);
         })
         .filter(r => r.task || r.notes || r.minutes);
 
       if (/\.xlsx?$/i.test(file.name) && await ensureXlsxLib()) {
         const buf = await file.arrayBuffer();
         const wb = window.XLSX.read(buf, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const json = window.XLSX.utils.sheet_to_json(firstSheet);
+        const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
         const imported = normalizeRows(json);
         if (imported.length) {
-          taskRows = imported;
-          saveTaskSheet();
+          taskRows = mergeTaskRows(taskRows, imported, roomKey);
+          saveTaskSheet(true);
           renderTaskSheet();
-          statusText.textContent = `Imported ${imported.length} rows from ${file.name}.`;
         }
       } else {
         const text = await file.text();
@@ -1150,16 +1179,12 @@
         if (lines.length > 1) {
           const splitCsv = line => line.split(',').map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
           const headers = splitCsv(lines[0]);
-          const objs = lines.slice(1).map(l => {
-            const vals = splitCsv(l);
-            return Object.fromEntries(headers.map((h, i) => [h, vals[i] ?? '']));
-          });
+          const objs = lines.slice(1).map(l => Object.fromEntries(headers.map((h, i) => [h, splitCsv(l)[i] ?? ''])));
           const imported = normalizeRows(objs);
           if (imported.length) {
-            taskRows = imported;
-            saveTaskSheet();
+            taskRows = mergeTaskRows(taskRows, imported, roomKey);
+            saveTaskSheet(true);
             renderTaskSheet();
-            statusText.textContent = `Imported ${imported.length} rows from ${file.name}.`;
           }
         }
       }
@@ -1177,28 +1202,18 @@
 
     // --- EXCEL / CSV DAILY LOG HELPERS ---
     function getSavedLogs() {
-      try {
-        return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]'); } catch { return []; }
     }
 
     function buildCurrentLogRow() {
       const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10);
-      const timeStr = now.toTimeString().slice(0, 8);
-      const roomId = document.getElementById('my-id').textContent.trim();
-      const partnerId = document.getElementById('peer-id-input').value.trim();
-      const timerText = document.getElementById('timer-display').textContent.trim();
-      const mediaSource = document.getElementById('tg-url-input').value.trim() || document.getElementById('yt-query-input').value.trim() || 'none';
       return {
-        date: dateStr,
-        time: timeStr,
-        roomId,
-        partnerId,
-        timerRemaining: timerText,
-        mediaSource,
+        date: now.toISOString().slice(0, 10),
+        time: now.toTimeString().slice(0, 8),
+        roomId: document.getElementById('my-id').textContent.trim(),
+        partnerId: peerIdInput.value.trim(),
+        timerRemaining: document.getElementById('timer-display').textContent.trim(),
+        mediaSource: document.getElementById('tg-url-input').value.trim() || document.getElementById('yt-query-input').value.trim() || 'none',
         lastNote: lastChatNote
       };
     }
@@ -1208,13 +1223,8 @@
       const logs = getSavedLogs();
       logs.push(row);
       localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs));
-
       const tsv = [row.date, row.time, row.roomId, row.partnerId, row.timerRemaining, row.mediaSource, row.lastNote].join('\t');
-      navigator.clipboard.writeText(tsv).then(() => {
-        statusText.textContent = 'Copied Excel-ready log row & saved locally.';
-      }).catch(() => {
-        alert(tsv);
-      });
+      navigator.clipboard.writeText(tsv).then(() => { statusText.textContent = 'Copied Excel-ready log row & saved locally.'; }).catch(() => alert(tsv));
     });
 
     document.getElementById('download-csv-btn').addEventListener('click', () => {
@@ -1232,60 +1242,34 @@
       URL.revokeObjectURL(url);
     });
 
-    // --- CHAT UI & HELPERS ---
-    function updateChatBadge() {
-      chatTabLabel.textContent = unreadChatCount > 0 ? `Chat (${unreadChatCount})` : 'Chat';
-    }
-
+    // --- CHAT UI ---
+    function updateChatBadge() { chatTabLabel.textContent = unreadChatCount > 0 ? `Chat (${unreadChatCount})` : 'Chat'; }
     function toggleChatDrawer(forceOpen = null) {
       const shouldOpen = forceOpen !== null ? forceOpen : !chatDrawer.classList.contains('open');
       chatDrawer.classList.toggle('open', shouldOpen);
       chatTabBtn.classList.toggle('active-chat', shouldOpen);
-      if (shouldOpen) {
-        unreadChatCount = 0;
-        updateChatBadge();
-        chatInput.focus();
-      }
+      if (shouldOpen) { unreadChatCount = 0; updateChatBadge(); chatInput.focus(); }
     }
-
-    function formatChatTime(ts) {
-      const d = new Date(ts || Date.now());
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
+    function formatChatTime(ts) { return new Date(ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
     function appendChatMessage(text, who, ts = Date.now()) {
       lastChatNote = text;
       const row = document.createElement('div');
       row.className = `chat-msg ${who}`;
-
-      const body = document.createElement('div');
-      body.textContent = text;
-
-      const meta = document.createElement('div');
-      meta.className = 'chat-meta';
-      meta.textContent = `${who === 'self' ? 'You' : 'Partner'} · ${formatChatTime(ts)}`;
-
-      row.appendChild(body);
-      row.appendChild(meta);
+      const body = document.createElement('div'); body.textContent = text;
+      const meta = document.createElement('div'); meta.className = 'chat-meta'; meta.textContent = `${who === 'self' ? 'You' : 'Partner'} · ${formatChatTime(ts)}`;
+      row.appendChild(body); row.appendChild(meta);
       chatMessages.appendChild(row);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-
     chatTabBtn.addEventListener('click', () => toggleChatDrawer());
-
     chatForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = chatInput.value.trim();
       if (!text) return;
-
       const ts = Date.now();
       appendChatMessage(text, 'self', ts);
-
-      if (dataConn && dataConn.open) {
-        dataConn.send({ type: 'chat', text, ts });
-      } else {
-        appendChatMessage('Not connected to a partner yet — message shown locally only.', 'peer', ts);
-      }
+      if (dataConn && dataConn.open) dataConn.send({ type: 'chat', text, ts });
+      else appendChatMessage('Not connected yet — shown locally.', 'peer', ts);
       chatInput.value = '';
     });
 
@@ -1299,248 +1283,142 @@
 
     function switchMediaTab(tab, broadcast = true) {
       if (tab === 'youtube') {
-        const isAlreadyOpen = ytSection.classList.contains('open');
-        ytSection.classList.toggle('open', !isAlreadyOpen);
-        tgSection.classList.remove('open');
-        sheetSection.classList.remove('open');
-        ytTabBtn.classList.toggle('active-yt', !isAlreadyOpen);
-        tgTabBtn.classList.remove('active-tg');
-        sheetTabBtn.classList.remove('active-sheet');
-        if (!isAlreadyOpen && tgVideo) tgVideo.pause();
+        const open = !ytSection.classList.contains('open');
+        ytSection.classList.toggle('open', open); tgSection.classList.remove('open'); sheetSection.classList.remove('open');
+        ytTabBtn.classList.toggle('active-yt', open); tgTabBtn.classList.remove('active-tg'); sheetTabBtn.classList.remove('active-sheet');
+        if (open && tgVideo) tgVideo.pause();
       } else if (tab === 'telegram') {
-        const isAlreadyOpen = tgSection.classList.contains('open');
-        tgSection.classList.toggle('open', !isAlreadyOpen);
-        ytSection.classList.remove('open');
-        sheetSection.classList.remove('open');
-        tgTabBtn.classList.toggle('active-tg', !isAlreadyOpen);
-        ytTabBtn.classList.remove('active-yt');
-        sheetTabBtn.classList.remove('active-sheet');
-        if (!isAlreadyOpen && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+        const open = !tgSection.classList.contains('open');
+        tgSection.classList.toggle('open', open); ytSection.classList.remove('open'); sheetSection.classList.remove('open');
+        tgTabBtn.classList.toggle('active-tg', open); ytTabBtn.classList.remove('active-yt'); sheetTabBtn.classList.remove('active-sheet');
+        if (open && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       } else if (tab === 'sheet') {
-        const isAlreadyOpen = sheetSection.classList.contains('open');
-        sheetSection.classList.toggle('open', !isAlreadyOpen);
-        ytSection.classList.remove('open');
-        tgSection.classList.remove('open');
-        sheetTabBtn.classList.toggle('active-sheet', !isAlreadyOpen);
-        ytTabBtn.classList.remove('active-yt');
-        tgTabBtn.classList.remove('active-tg');
+        const open = !sheetSection.classList.contains('open');
+        sheetSection.classList.toggle('open', open); ytSection.classList.remove('open'); tgSection.classList.remove('open');
+        sheetTabBtn.classList.toggle('active-sheet', open); ytTabBtn.classList.remove('active-yt'); tgTabBtn.classList.remove('active-tg');
       }
-
-      if (broadcast && dataConn && dataConn.open) {
-        dataConn.send({ type: 'switch-tab', tab: tab });
-      }
+      if (broadcast && dataConn && dataConn.open) dataConn.send({ type: 'switch-tab', tab });
     }
-
     ytTabBtn.addEventListener('click', () => switchMediaTab('youtube', true));
     tgTabBtn.addEventListener('click', () => switchMediaTab('telegram', true));
     sheetTabBtn.addEventListener('click', () => switchMediaTab('sheet', true));
 
-    // --- 1. YOUTUBE ENGINE ---
-    window.onYouTubeIframeAPIReady = function () {
-      ytReady = true;
-      if (pendingVideoId) {
-        createOrLoadYtVideo(pendingVideoId, false);
-        pendingVideoId = null;
-      }
-    };
-
+    // --- YOUTUBE & TELEGRAM ---
+    window.onYouTubeIframeAPIReady = function () { ytReady = true; if (pendingVideoId) { createOrLoadYtVideo(pendingVideoId, false); pendingVideoId = null; } };
     function extractYouTubeId(url) {
-      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-      const match = url.match(regExp);
+      const match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
       return match ? match[1] : null;
     }
-
     async function searchYouTube(query) {
       const resultsContainer = document.getElementById('search-results');
       resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">Searching YouTube...</p>';
-
       try {
-        const host = ['www', 'googleapis', 'com'].join('.');
-        const apiBase = ['https:/', host, 'youtube', 'v3', 'search'].join('/');
-        const url = `${apiBase}?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(query)}&key=${YT_API_KEY}`;
-        const res = await fetch(url);
+        const apiBase = ['https:/', ['www', 'googleapis', 'com'].join('.'), 'youtube', 'v3', 'search'].join('/');
+        const res = await fetch(`${apiBase}?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(query)}&key=${YT_API_KEY}`);
         const data = await res.json();
-
-        if (data.error) {
-          resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">YouTube API Error: ${data.error.message}</p>`;
-          return;
-        }
-
-        if (data.items && data.items.length > 0) {
-          renderSearchResults(data.items.map(item => ({
-            id: item.id.videoId,
-            title: item.snippet.title,
-            channel: item.snippet.channelTitle,
-            thumb: item.snippet.thumbnails.medium.url
-          })));
-        } else {
-          resultsContainer.innerHTML = '<p style="color:#9ca3af; grid-column: 1/-1; text-align:center;">No videos found.</p>';
-        }
-      } catch (e) {
-        resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">Search failed: ${e.message}</p>`;
-      }
+        if (data.error) { resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">YouTube API Error: ${data.error.message}</p>`; return; }
+        renderSearchResults((data.items || []).map(item => ({ id: item.id.videoId, title: item.snippet.title, channel: item.snippet.channelTitle, thumb: item.snippet.thumbnails.medium.url })));
+      } catch (e) { resultsContainer.innerHTML = `<p style="color:#ef4444; grid-column: 1/-1; text-align:center;">Search failed: ${e.message}</p>`; }
     }
-
     function renderSearchResults(videos) {
       const resultsContainer = document.getElementById('search-results');
       resultsContainer.innerHTML = '';
-
       videos.forEach(video => {
         const card = document.createElement('div');
         card.className = 'yt-card';
-        card.innerHTML = `
-          <img src="${video.thumb}" alt="Thumbnail" loading="lazy" />
-          <div class="yt-card-info">
-            <div class="yt-card-title">${video.title}</div>
-            <div class="yt-card-channel">${video.channel}</div>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          createOrLoadYtVideo(video.id, true);
-          document.getElementById('yt-wrapper').scrollIntoView({ behavior: 'smooth' });
-        });
+        card.innerHTML = `<img src="${video.thumb}" alt="Thumbnail" loading="lazy" /><div class="yt-card-info"><div class="yt-card-title">${video.title}</div><div class="yt-card-channel">${video.channel}</div></div>`;
+        card.addEventListener('click', () => { createOrLoadYtVideo(video.id, true); document.getElementById('yt-wrapper').scrollIntoView({ behavior: 'smooth' }); });
         resultsContainer.appendChild(card);
       });
     }
-
     function createOrLoadYtVideo(videoId, broadcast = true) {
       if (!ytSection.classList.contains('open')) switchMediaTab('youtube', false);
       document.getElementById('yt-wrapper').style.display = 'block';
       document.getElementById('sync-yt-btn').style.display = 'inline-flex';
-
-      if (!ytReady) {
-        pendingVideoId = videoId;
-        return;
-      }
-
-      if (ytPlayer) {
-        ignoreYtEvent = true;
-        ytPlayer.loadVideoById(videoId);
-        setTimeout(() => { ignoreYtEvent = false; }, 800);
-      } else {
-        ytPlayer = new YT.Player('yt-player', {
-          videoId: videoId,
-          playerVars: { playsinline: 1, rel: 0 },
-          events: { onStateChange: onPlayerStateChange }
-        });
-      }
-
-      if (broadcast && dataConn && dataConn.open) {
-        dataConn.send({ type: 'yt-load', videoId: videoId });
-      }
+      if (!ytReady) { pendingVideoId = videoId; return; }
+      if (ytPlayer) { ignoreYtEvent = true; ytPlayer.loadVideoById(videoId); setTimeout(() => { ignoreYtEvent = false; }, 800); }
+      else ytPlayer = new YT.Player('yt-player', { videoId, playerVars: { playsinline: 1, rel: 0 }, events: { onStateChange: onPlayerStateChange } });
+      if (broadcast && dataConn && dataConn.open) dataConn.send({ type: 'yt-load', videoId });
     }
-
     function onPlayerStateChange(event) {
       if (ignoreYtEvent || !dataConn || !dataConn.open) return;
-      const currentTime = ytPlayer.getCurrentTime();
-
-      if (event.data === YT.PlayerState.PLAYING) {
-        dataConn.send({ type: 'yt-play', time: currentTime });
-      } else if (event.data === YT.PlayerState.PAUSED) {
-        dataConn.send({ type: 'yt-pause', time: currentTime });
-      }
+      const t = ytPlayer.getCurrentTime();
+      if (event.data === YT.PlayerState.PLAYING) dataConn.send({ type: 'yt-play', time: t });
+      else if (event.data === YT.PlayerState.PAUSED) dataConn.send({ type: 'yt-pause', time: t });
     }
 
-    // --- 2. TELEGRAM EMBED & LOCAL VIDEO PLAYER ---
     const tgVideo = document.getElementById('tg-video-player');
     const tgFileInput = document.getElementById('tg-file-input');
     const tgEmbedWrapper = document.getElementById('tg-embed-wrapper');
     const tgEmbedFrame = document.getElementById('tg-embed-frame');
-
     document.getElementById('pick-tg-file-btn').addEventListener('click', () => tgFileInput.click());
-
     tgFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const fileURL = URL.createObjectURL(file);
-      loadTelegramSource(fileURL, false);
-      statusText.textContent = `Loaded "${file.name}". Make sure your partner loads the same file to sync!`;
+      loadTelegramSource(URL.createObjectURL(file), false);
     });
-
     document.getElementById('load-tg-url-btn').addEventListener('click', () => {
       const url = document.getElementById('tg-url-input').value.trim();
-      if (!url) return alert('Paste a public Telegram post link (t.me/...) or direct .mp4 URL first.');
+      if (!url) return alert('Paste a public Telegram post link or direct .mp4 URL first.');
       loadTelegramSource(url, true);
     });
-
     function loadTelegramSource(src, broadcast = true) {
       if (!tgSection.classList.contains('open')) switchMediaTab('telegram', false);
-
       const tgMatch = src.match(/(?:t\.me|telegram\.me)\/([a-zA-Z0-9_]+\/\d+)/);
       if (tgMatch) {
         document.getElementById('tg-wrapper').style.display = 'none';
         document.getElementById('sync-tg-btn').style.display = 'none';
         tgVideo.pause();
-
-        const tgEmbedUrl = ['https:/', 't.me', tgMatch[1]].join('/') + '?embed=1&dark=1';
-        tgEmbedFrame.src = tgEmbedUrl;
+        tgEmbedFrame.src = ['https:/', 't.me', tgMatch[1]].join('/') + '?embed=1&dark=1';
         tgEmbedWrapper.style.display = 'block';
-        statusText.textContent = 'Telegram post loaded for both! Tap Play together.';
       } else {
-        tgEmbedWrapper.style.display = 'none';
-        tgEmbedFrame.src = '';
+        tgEmbedWrapper.style.display = 'none'; tgEmbedFrame.src = '';
         document.getElementById('tg-wrapper').style.display = 'block';
         document.getElementById('sync-tg-btn').style.display = 'inline-flex';
         tgVideo.src = src;
       }
-
-      if (broadcast && dataConn && dataConn.open) {
-        dataConn.send({ type: 'tg-url', url: src });
-      }
+      if (broadcast && dataConn && dataConn.open) dataConn.send({ type: 'tg-url', url: src });
     }
+    tgVideo.addEventListener('play', () => { if (!ignoreTgEvent && dataConn?.open) dataConn.send({ type: 'tg-play', time: tgVideo.currentTime }); });
+    tgVideo.addEventListener('pause', () => { if (!ignoreTgEvent && dataConn?.open) dataConn.send({ type: 'tg-pause', time: tgVideo.currentTime }); });
+    tgVideo.addEventListener('seeked', () => { if (!ignoreTgEvent && dataConn?.open) dataConn.send({ type: 'tg-seek', time: tgVideo.currentTime }); });
+    document.getElementById('sync-tg-btn').addEventListener('click', () => { if (dataConn?.open) dataConn.send({ type: 'tg-play', time: tgVideo.currentTime }); });
 
-    tgVideo.addEventListener('play', () => {
-      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
-      dataConn.send({ type: 'tg-play', time: tgVideo.currentTime });
-    });
-
-    tgVideo.addEventListener('pause', () => {
-      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
-      dataConn.send({ type: 'tg-pause', time: tgVideo.currentTime });
-    });
-
-    tgVideo.addEventListener('seeked', () => {
-      if (ignoreTgEvent || !dataConn || !dataConn.open) return;
-      dataConn.send({ type: 'tg-seek', time: tgVideo.currentTime });
-    });
-
-    document.getElementById('sync-tg-btn').addEventListener('click', () => {
-      if (dataConn && dataConn.open) {
-        dataConn.send({ type: 'tg-play', time: tgVideo.currentTime });
-        statusText.textContent = 'Synced Telegram video timestamp with partner!';
-      }
-    });
-
-    // --- 3. DATA CHANNEL SYNC ---
+    // --- DATA CHANNEL SYNC ---
     function setupDataConnection(conn) {
-      if (dataConn && dataConn !== conn) {
-        dataConn.close();
-      }
+      if (dataConn && dataConn !== conn) dataConn.close();
       dataConn = conn;
       partnerJoined = Boolean(conn.open);
       updatePartnerIndicator();
+      renderDualTimers();
       chatConnState.textContent = conn.open ? 'Connected' : 'Connecting...';
       chatConnState.style.color = conn.open ? '#10b981' : '#fbbf24';
 
       conn.on('open', () => {
         if (dataConn !== conn) return;
         partnerJoined = true;
+        if (conn.peer) {
+          partnerIdCache = conn.peer;
+          peerIdInput.value = conn.peer;
+          localStorage.setItem(PARTNER_STORAGE_KEY, conn.peer);
+        }
         updatePartnerIndicator();
+        renderDualTimers();
         chatConnState.textContent = 'Connected';
         chatConnState.style.color = '#10b981';
         broadcastStudyState();
+        conn.send({ type: 'sheet-sync', rows: taskRows.slice(0, 200) });
       });
 
       conn.on('close', () => {
         if (dataConn !== conn) return;
         partnerJoined = false;
         partnerPomodoroRunning = false;
-        partnerTimerText = '';
-        partnerTotalSeconds = 0;
-        partnerBuckets = new Array(24).fill(0);
+        partnerTimer = { running: false, endsAt: null, remainingMs: DEFAULT_BLOCK_MS, seq: 0 };
         updatePartnerIndicator();
-        chatConnState.textContent = 'Disconnected';
-        chatConnState.style.color = '#9ca3af';
+        renderDualTimers();
+        chatConnState.textContent = 'Reconnecting...';
+        chatConnState.style.color = '#fbbf24';
       });
 
       conn.on('error', () => {
@@ -1553,39 +1431,42 @@
       conn.on('data', (data) => {
         if (!data || typeof data !== 'object') return;
 
-        if (data.type === 'timer-state') {
+        if (data.type === 'timer-sync') {
           partnerJoined = true;
           partnerPomodoroRunning = Boolean(data.running);
-          const secs = Math.max(0, Number(data.timeLeft) || 0);
-          const mm = String(Math.floor(secs / 60)).padStart(2, '0');
-          const ss = String(secs % 60).padStart(2, '0');
-          partnerTimerText = `${mm}:${ss}`;
+          partnerTimer = {
+            running: Boolean(data.running),
+            endsAt: data.endsAt ? Number(data.endsAt) : null,
+            remainingMs: Number(data.remainingMs) || 0,
+            seq: Number(data.seq) || 0
+          };
           updatePartnerIndicator();
+          renderDualTimers();
         } else if (data.type === 'study-log-sync' && Array.isArray(data.buckets)) {
           partnerJoined = true;
           partnerBuckets = data.buckets.slice(0, 24).map(n => Math.max(0, Number(n) || 0));
           partnerTotalSeconds = Math.max(0, Number(data.totalSeconds) || partnerBuckets.reduce((a, b) => a + b, 0));
           drawStudyChart();
         } else if (data.type === 'chat' && typeof data.text === 'string') {
-          const cleanText = data.text.slice(0, 1000);
-          appendChatMessage(cleanText, 'peer', data.ts);
-          if (!chatDrawer.classList.contains('open')) {
-            unreadChatCount += 1;
-            updateChatBadge();
-          }
+          appendChatMessage(data.text.slice(0, 1000), 'peer', data.ts);
+          if (!chatDrawer.classList.contains('open')) { unreadChatCount += 1; updateChatBadge(); }
         } else if (data.type === 'sheet-sync' && Array.isArray(data.rows)) {
-          taskRows = data.rows.map(r => ({
+          const roomKey = getCanonicalRoomKey();
+          const mapped = data.rows.map(r => normalizeTaskRow({
+            id: r.id,
             date: String(r.date || '').slice(0, 20),
-            roomId: String(r.roomId || '').slice(0, 48),
+            roomId: String(r.roomId || roomKey).slice(0, 48),
             task: String(r.task || '').slice(0, 200),
             yourStatus: normalizeCompletion(r.partnerStatus ?? r.yourStatus),
             partnerStatus: normalizeCompletion(r.yourStatus ?? r.partnerStatus),
             minutes: Number(r.minutes) || 0,
-            notes: String(r.notes || '').slice(0, 300)
-          }));
-          saveTaskSheet();
+            notes: String(r.notes || '').slice(0, 300),
+            updatedAt: Number(r.updatedAt) || Date.now()
+          }, roomKey));
+          taskRows = mergeTaskRows(taskRows, mapped, roomKey);
+          saveTaskSheet(false);
           renderTaskSheet();
-          statusText.textContent = 'Received updated Daily Task Sheet from partner.';
+          statusText.textContent = 'Merged Daily Task Sheet with partner.';
         } else if (data.type === 'switch-tab') {
           switchMediaTab(data.tab, false);
         } else if (data.type === 'yt-load') {
@@ -1621,113 +1502,137 @@
       });
     }
 
-    // --- 4. CAMERA & FIXED-ROOM PEERJS ---
+    // --- CAMERA & ROLE-BASED AUTO-RECONNECT PEERJS ---
     function createDummyStream() {
       const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 360;
+      canvas.width = 640; canvas.height = 360;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#111111';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#111111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       const videoTrack = canvas.captureStream(10).getVideoTracks()[0];
-
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = audioCtx.createMediaStreamDestination();
-      const audioTrack = dest.stream.getAudioTracks()[0];
-
+      const audioTrack = audioCtx.createMediaStreamDestination().stream.getAudioTracks()[0];
       return new MediaStream([videoTrack, audioTrack]);
     }
 
     async function enableRealMedia() {
       if (!mediaUnlocked && !unlockMediaWithPasscode()) return false;
       try {
-        statusText.textContent = 'Requesting camera & mic permission...';
-        const realStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 } },
-          audio: true
-        });
-
+        const realStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 } }, audio: true });
         localStream = realStream;
         hasRealMedia = true;
         const localVideo = document.getElementById('local-video');
         localVideo.srcObject = localStream;
         await localVideo.play();
         syncCamVisibility();
-
         if (partnerIdCache && peer) {
-          statusText.textContent = 'Sending your live video to partner...';
           if (activeCall) activeCall.close();
-          const newCall = peer.call(partnerIdCache, localStream);
-          handleCallStream(newCall);
-        } else {
-          statusText.textContent = 'Camera & Mic ON! Ready to connect.';
+          handleCallStream(peer.call(partnerIdCache, localStream));
         }
         return true;
-      } catch (err) {
+      } catch {
         statusText.textContent = "Joined without camera/mic. Tap 'Turn On Cam & Mic' anytime.";
         return false;
       }
     }
 
-    function createPeerInstance(requestedId, autoJoinOnConflict = true) {
+    function createPeerInstance(baseRoom, preferredRole = 'host') {
       if (!peerJsLoaded) return;
-      if (peer) {
-        peer.destroy();
-        peer = null;
-      }
-      partnerJoined = false;
-      partnerPomodoroRunning = false;
-      updatePartnerIndicator();
+      if (peer) { peer.destroy(); peer = null; }
+      currentRoomBase = sanitizeRoomId(baseRoom) || 'default-room';
+      currentRole = preferredRole;
+      const peerId = `${currentRoomBase}-${currentRole}`;
 
-      const targetId = sanitizeRoomId(requestedId);
-      document.getElementById('my-id').textContent = targetId ? `Claiming ${targetId}...` : 'Connecting...';
-      peer = targetId ? new Peer(targetId, { config: ICE_CONFIG }) : new Peer({ config: ICE_CONFIG });
+      document.getElementById('my-id').textContent = `Claiming ${peerId}...`;
+      peer = new Peer(peerId, { config: ICE_CONFIG });
 
       peer.on('open', (id) => {
         document.getElementById('my-id').textContent = id;
-        loadTaskSheetForRoom(id);
-        loadMyStudyBuckets();
-        drawStudyChart();
-        if (targetId) {
-          localStorage.setItem(ROOM_STORAGE_KEY, id);
-          const url = new URL(window.location.href);
-          url.searchParams.set('room', id);
-          window.history.replaceState({}, '', url);
-        }
+        localStorage.setItem(ROOM_STORAGE_KEY, currentRoomBase);
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', currentRoomBase);
+        window.history.replaceState({}, '', url);
 
-        const joinId = new URLSearchParams(window.location.search).get('join');
-        if (joinId) {
-          document.getElementById('peer-id-input').value = joinId;
-          callPartner();
-        } else {
-          statusText.textContent = `Room ${id} ready (Cam & Mic locked OFF).`;
+        const oppositeId = currentRole === 'host' ? `${currentRoomBase}-guest` : `${currentRoomBase}-host`;
+        const savedPartner = sanitizeRoomId(new URLSearchParams(window.location.search).get('join') || peerIdInput.value || localStorage.getItem(PARTNER_STORAGE_KEY) || oppositeId);
+        if (savedPartner && savedPartner !== id) {
+          partnerIdCache = savedPartner;
+          peerIdInput.value = savedPartner;
+          callPartner(savedPartner, true);
         }
+        statusText.textContent = `Connected as ${id}. Auto-reconnect active.`;
+      });
+
+      peer.on('disconnected', () => {
+        statusText.textContent = 'Signaling dropped — reconnecting...';
+        try { peer.reconnect(); } catch {}
       });
 
       peer.on('connection', (conn) => setupDataConnection(conn));
-
       peer.on('call', (call) => {
         partnerIdCache = call.peer;
-        document.getElementById('peer-id-input').value = call.peer;
-        statusText.textContent = 'Partner connected! Loading video...';
+        peerIdInput.value = call.peer;
+        localStorage.setItem(PARTNER_STORAGE_KEY, call.peer);
         call.answer(localStream);
         handleCallStream(call);
       });
 
       peer.on('error', (err) => {
-        if (err.type === 'unavailable-id' && targetId && autoJoinOnConflict) {
-          document.getElementById('peer-id-input').value = targetId;
-          statusText.textContent = `Room ${targetId} is hosted by partner — joining as guest...`;
-          createPeerInstance('', false);
-          setTimeout(() => callPartner(), 800);
+        if (err.type === 'unavailable-id' && currentRole === 'host') {
+          createPeerInstance(currentRoomBase, 'guest');
+          return;
+        }
+        if (err.type === 'unavailable-id' && currentRole === 'guest') {
+          peer = new Peer({ config: ICE_CONFIG });
           return;
         }
         statusText.textContent = 'Connection error: ' + err.type;
       });
     }
 
+    function callPartner(explicitTarget = null, silent = false) {
+      const target = sanitizeRoomId(explicitTarget || peerIdInput.value);
+      if (!target) return silent ? null : alert("Enter your partner's Peer ID first.");
+      if (!peer || peer.destroyed) return null;
+      if (target === peer.id) return null;
+      if (dataConn && dataConn.open && partnerIdCache === target) return dataConn;
+
+      partnerIdCache = target;
+      localStorage.setItem(PARTNER_STORAGE_KEY, target);
+      const conn = peer.connect(target, { reliable: true });
+      setupDataConnection(conn);
+      if (hasRealMedia) {
+        if (activeCall) activeCall.close();
+        handleCallStream(peer.call(target, localStream));
+      }
+      return conn;
+    }
+
+    setInterval(() => {
+      if (!peer || peer.destroyed) return;
+      if (peer.disconnected) {
+        try { peer.reconnect(); } catch {}
+        return;
+      }
+      const target = sanitizeRoomId(partnerIdCache || peerIdInput.value || localStorage.getItem(PARTNER_STORAGE_KEY) || '');
+      if (target && (!dataConn || !dataConn.open)) {
+        callPartner(target, true);
+      }
+    }, 3000);
+
+    function handleCallStream(call) {
+      activeCall = call;
+      call.on('stream', (remoteStream) => {
+        partnerJoined = true;
+        updatePartnerIndicator();
+        renderDualTimers();
+        const remoteVideo = document.getElementById('remote-video');
+        remoteVideo.srcObject = remoteStream;
+        remoteVideo.muted = true;
+        remoteVideo.play().then(() => { document.getElementById('unmute-badge').style.display = 'block'; }).catch(() => {});
+      });
+    }
+
     async function init() {
-      updatePartnerIndicator();
       localStream = createDummyStream();
       const localVideo = document.getElementById('local-video');
       localVideo.srcObject = localStream;
@@ -1735,12 +1640,17 @@
       syncCamVisibility();
 
       const params = new URLSearchParams(window.location.search);
-      const savedRoom = sanitizeRoomId(params.get('room') || localStorage.getItem(ROOM_STORAGE_KEY) || '');
-      if (savedRoom) {
-        roomIdInput.value = savedRoom;
-      }
-      loadTaskSheetForRoom(savedRoom || 'default-room');
+      const savedRoom = sanitizeRoomId(params.get('room') || localStorage.getItem(ROOM_STORAGE_KEY) || 'study-2728');
+      roomIdInput.value = savedRoom;
+      currentRoomBase = savedRoom;
+
+      const savedPartner = sanitizeRoomId(params.get('join') || localStorage.getItem(PARTNER_STORAGE_KEY) || '');
+      if (savedPartner) peerIdInput.value = savedPartner;
+
+      loadTaskSheetForRoom(savedRoom);
       loadMyStudyBuckets();
+      loadTimerState();
+      renderDualTimers();
       drawStudyChart();
 
       const ytHost = ['www', 'youtube', 'com'].join('.');
@@ -1749,130 +1659,66 @@
       try {
         await loadScript(['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js']);
         peerJsLoaded = true;
-      } catch (e) {
-        statusText.textContent = 'Failed to load PeerJS library. Check your internet connection.';
+      } catch {
+        statusText.textContent = 'Failed to load PeerJS library.';
         return;
       }
 
-      createPeerInstance(savedRoom, true);
+      createPeerInstance(savedRoom, 'host');
     }
 
     document.getElementById('set-room-btn').addEventListener('click', () => {
       const clean = sanitizeRoomId(roomIdInput.value);
-      if (!clean) return alert('Enter a Room ID (letters, numbers, - or _).');
+      if (!clean) return alert('Enter a Room ID.');
       roomIdInput.value = clean;
-      createPeerInstance(clean, true);
+      loadTaskSheetForRoom(clean);
+      loadMyStudyBuckets();
+      loadTimerState();
+      renderDualTimers();
+      createPeerInstance(clean, 'host');
     });
 
-    function callPartner() {
-      const partnerId = sanitizeRoomId(document.getElementById('peer-id-input').value);
-      if (!partnerId) return alert("Paste your partner's Room ID first.");
-      if (!peer) return alert('Still connecting to network, wait 2 seconds.');
-
-      partnerIdCache = partnerId;
-      statusText.textContent = `Connecting to ${partnerId}...`;
-
-      const conn = peer.connect(partnerId);
-      setupDataConnection(conn);
-
-      const call = peer.call(partnerId, localStream);
-      handleCallStream(call);
-    }
-
-    function handleCallStream(call) {
-      activeCall = call;
-      call.on('stream', (remoteStream) => {
-        partnerJoined = true;
-        updatePartnerIndicator();
-        const remoteVideo = document.getElementById('remote-video');
-        remoteVideo.srcObject = remoteStream;
-        remoteVideo.muted = true;
-        remoteVideo.play().then(() => {
-          document.getElementById('unmute-badge').style.display = 'block';
-          statusText.textContent = "Connected! Tap partner's video box if you want to unmute their mic.";
-        }).catch(() => {
-          statusText.textContent = 'Tap the Study Partner box to start their video.';
-        });
-      });
-
-      call.on('close', () => {
-        statusText.textContent = 'Partner disconnected or updating video...';
-      });
-    }
-
-    // --- 5. BUTTON & TIMER LISTENERS ---
     function handleSearchOrLink() {
       const input = document.getElementById('yt-query-input').value.trim();
       if (!input) return;
-
       const directId = extractYouTubeId(input);
-      if (directId) {
-        createOrLoadYtVideo(directId, true);
-      } else {
-        searchYouTube(input);
-      }
+      if (directId) createOrLoadYtVideo(directId, true);
+      else searchYouTube(input);
     }
-
     document.getElementById('search-yt-btn').addEventListener('click', handleSearchOrLink);
-    document.getElementById('yt-query-input').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') handleSearchOrLink();
-    });
-
-    document.getElementById('sync-yt-btn').addEventListener('click', () => {
-      if (ytPlayer && dataConn && dataConn.open) {
-        dataConn.send({ type: 'yt-play', time: ytPlayer.getCurrentTime() });
-        statusText.textContent = 'Synced YouTube timestamp with partner!';
-      }
-    });
-
+    document.getElementById('yt-query-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSearchOrLink(); });
+    document.getElementById('sync-yt-btn').addEventListener('click', () => { if (ytPlayer && dataConn?.open) dataConn.send({ type: 'yt-play', time: ytPlayer.getCurrentTime() }); });
     document.getElementById('remote-box').addEventListener('click', () => {
-      const remoteVideo = document.getElementById('remote-video');
-      remoteVideo.muted = false;
-      remoteVideo.play();
+      const v = document.getElementById('remote-video');
+      v.muted = false; v.play();
       document.getElementById('unmute-badge').style.display = 'none';
-      statusText.textContent = 'Live audio & video active!';
     });
-
     document.getElementById('start-cam-btn').addEventListener('click', enableRealMedia);
-
     document.getElementById('copy-btn').addEventListener('click', () => {
-      const id = document.getElementById('my-id').textContent;
-      if (id === 'Connecting...') return alert('Wait a second for your Room ID to appear.');
-      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(id)}&join=${encodeURIComponent(id)}`;
+      const myPeerId = document.getElementById('my-id').textContent;
+      if (myPeerId.startsWith('Claiming') || myPeerId === 'Connecting...') return alert('Wait for Peer ID.');
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentRoomBase)}&join=${encodeURIComponent(myPeerId)}`;
       navigator.clipboard.writeText(inviteUrl);
-      alert('Fixed Room invite link copied!');
+      alert('Invite link copied!');
     });
-
-    document.getElementById('join-btn').addEventListener('click', callPartner);
-
+    document.getElementById('join-btn').addEventListener('click', () => callPartner(null, false));
     document.getElementById('mic-btn').addEventListener('click', () => {
       if (!mediaUnlocked || !hasRealMedia) return;
-      const track = localStream.getAudioTracks()[0];
-      track.enabled = !track.enabled;
-      const btn = document.getElementById('mic-btn');
-      btn.textContent = track.enabled ? 'Mute Mic' : 'Unmute Mic';
-      btn.className = track.enabled ? 'secondary' : 'danger';
+      const t = localStream.getAudioTracks()[0]; t.enabled = !t.enabled;
+      const btn = document.getElementById('mic-btn'); btn.textContent = t.enabled ? 'Mute Mic' : 'Unmute Mic'; btn.className = t.enabled ? 'secondary' : 'danger';
     });
-
     document.getElementById('cam-btn').addEventListener('click', () => {
       if (!mediaUnlocked || !hasRealMedia) return;
-      const track = localStream.getVideoTracks()[0];
-      track.enabled = !track.enabled;
-      const btn = document.getElementById('cam-btn');
-      btn.textContent = track.enabled ? 'Turn Off Cam' : 'Turn On Cam';
-      btn.className = track.enabled ? 'secondary' : 'danger';
+      const t = localStream.getVideoTracks()[0]; t.enabled = !t.enabled;
+      const btn = document.getElementById('cam-btn'); btn.textContent = t.enabled ? 'Turn Off Cam' : 'Turn On Cam'; btn.className = t.enabled ? 'secondary' : 'danger';
     });
-
-    function updateTimerDisplay() {
-      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-      const secs = String(timeLeft % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
-    }
-
     document.getElementById('reset-btn').addEventListener('click', () => {
-      setFocusTimerRunning(false);
-      timeLeft = 25 * 60;
-      updateTimerDisplay();
+      myTimer = { running: false, endsAt: null, remainingMs: DEFAULT_BLOCK_MS, seq: myTimer.seq + 1 };
+      focusToggleInput.checked = false;
+      focusToggleLabel.textContent = 'Focus Off';
+      saveTimerState();
+      renderDualTimers();
+      updatePartnerIndicator();
       broadcastStudyState();
     });
 
